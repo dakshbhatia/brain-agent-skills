@@ -1,0 +1,28 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.dakshbhatia/brain-local-memory",
+  "title": "Brain Local Memory",
+  "description": "Save local chat evidence and recall it with citations in an approved personal agent profile.",
+  "websiteUrl": "https://brain.new/install.md",
+  "version": "0.2.22",
+  "packages": [
+    {
+      "registryType": "pypi",
+      "identifier": "brain-local-memory",
+      "version": "0.2.22",
+      "runtimeHint": "uvx",
+      "packageArguments": [
+        { "type": "positional", "value": "local" },
+        {
+          "type": "named",
+          "name": "--agent",
+          "description": "Choose the actual host that will run this server.",
+          "choices": ["claude-code", "gemini"],
+          "isRequired": true
+        },
+        { "type": "positional", "value": "mcp" }
+      ],
+      "transport": { "type": "stdio" }
+    }
+  ]
+}
