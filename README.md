@@ -11,3 +11,11 @@ npx skills@1.10.1 add https://brain.new --list
 ```shell
 npx skills@1.10.1 add https://brain.new --skill brain-brief
 ```
+
+## Data handling
+
+This package contains instructions. It includes no MCP server, credentials, hooks or background process. It grants no access to prior conversations. Use a mock or approved fictional data for integration tests.
+
+If you separately connect an authorized Brain tool, a question and the authorized user and project identifiers may reach that tool. Recalled text and citations returned to the assistant can include personal information. A separately enabled save can retain messages you ask to remember. Local storage stays on the configured device. Hosted storage at `api.brain.new` retains saved messages under the configured retention and erasure policy. Render hosts the service. With AI enabled, Google Vertex AI can process text. Check authorization before sharing data with an app or model.
+
+See [data handling and erasure](https://brain.new/docs/data-and-security.html), [local usage reporting](https://brain.new/docs/telemetry.html) and [setup by host](https://brain.new/docs/agents.html). For support, [open an issue](https://github.com/dakshbhatia/brain-agent-skills/issues) without keys or private messages.

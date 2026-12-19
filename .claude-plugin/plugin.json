@@ -7,5 +7,14 @@
     "url": "https://github.com/dakshbhatia"
   },
   "homepage": "https://brain.new/",
-  "license": "MIT"
+  "license": "MIT",
+  "keywords": [
+    "memory",
+    "citations",
+    "recall",
+    "skills"
+  ],
+  "repository": "https://github.com/dakshbhatia/brain-agent-skills",
+  "documentationUrl": "https://brain.new/docs/agents.html",
+  "supportUrl": "https://github.com/dakshbhatia/brain-agent-skills/issues"
 }
