@@ -1,0 +1,19 @@
+{
+  "name": "brain-agent-skills",
+  "version": "1.0.0",
+  "description": "Integrate Brain API briefs into an application or use an authorized read-only Brain tool, with exact source citations.",
+  "author": {
+    "name": "dakshbhatia",
+    "url": "https://github.com/dakshbhatia"
+  },
+  "homepage": "https://brain.new/",
+  "license": "MIT",
+  "displayName": "Brain brief",
+  "logo": ".claude-plugin/icon.png",
+  "keywords": [
+    "memory",
+    "citations",
+    "recall",
+    "skills"
+  ]
+}

@@ -3,8 +3,8 @@
   "version": "1.0.0",
   "description": "Integrate Brain API briefs into an application or use an authorized read-only Brain tool, with exact source citations.",
   "author": {
-    "name": "Brain",
-    "url": "https://brain.new/"
+    "name": "dakshbhatia",
+    "url": "https://github.com/dakshbhatia"
   },
   "homepage": "https://brain.new/",
   "license": "MIT"
