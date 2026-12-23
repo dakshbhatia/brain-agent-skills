@@ -12,6 +12,28 @@ Each example starts with an order saved by a previous process. Use a scripted mo
 | [OpenAI Agents SDK](examples/openai-agents-memory/) | Python · `Runner.run` | [The function result and the original quote](examples/openai-agents-memory/test_memory.py) |
 | [LangChain](examples/langchain-memory/) | Python · `create_agent` | [Per-user context and graph history](examples/langchain-memory/test_memory.py) |
 
+Review the instructions for your framework, then install the skill in your project.
+
+[Vercel AI SDK skill](skills/ai-sdk-memory/SKILL.md)
+
+```sh
+npx skills@1.12.2 add dakshbhatia/brain-agent-skills --skill ai-sdk-memory
+```
+
+[OpenAI Agents SDK skill](skills/openai-agents-memory/SKILL.md)
+
+```sh
+npx skills@1.12.2 add dakshbhatia/brain-agent-skills --skill openai-agents-memory
+```
+
+[LangChain skill](skills/langchain-memory/SKILL.md)
+
+```sh
+npx skills@1.12.2 add dakshbhatia/brain-agent-skills --skill langchain-memory
+```
+
+For a model call that ends with a tool result, [recall once per question and save the final reply](https://brain.new/docs/sdk.html#any-other-model-call). [Check when the wrapper skips a call](https://brain.new/docs/sdk.html#no-memory).
+
 ## Check local agent memory before choosing an integration
 
 On macOS or Linux with Node.js 22+ and Python 3.9+ with SQLite FTS5, run the [local check](https://brain.new/docs/sdk.html?tab=node&mode=local#install) in a fresh directory.
@@ -39,18 +61,6 @@ sh examples/python-to-node.sh
 ```
 
 The script installs `brain-new` from PyPI and npm in a temporary directory. Python saves a fictional message. A fresh Node process opens its citation, corrects the message and checks that a second user sees nothing. Python reopens the correction. Node erases both versions. The test uses no API key or model.
-
-### Vercel AI SDK memory after a tool call
-
-If your app already uses `brain-new` and `ToolLoopAgent`, [review the debugging skill](skills/ai-sdk-memory/SKILL.md). Use it when a preference disappears after a tool result or the same question is saved twice.
-
-```sh
-npx skills@1.12.2 add dakshbhatia/brain-agent-skills --skill ai-sdk-memory
-```
-
-[Run the TypeScript example](examples/ai-sdk-memory/) with a mock model and a local menu tool. Inspect both requests, open the saved quote and check which messages were saved.
-
-For an agent that calls tools, [recall once per user message and save the final answer](https://brain.new/docs/sdk.html#any-other-model-call). The wrapper skips a call whose input ends with only a tool result.
 
 ## Read from an existing Brain tool
 
