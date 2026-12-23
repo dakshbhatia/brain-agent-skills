@@ -2,12 +2,22 @@
 
 Brain is memory for AI agents and apps: every line it recalls opens the exact words it came from.
 
+## Test persistent memory after a tool call
+
+Each example starts with an order saved by a previous process. Use a scripted model to inspect what the agent sees before and after it checks the menu. No model key is needed.
+
+| Framework | Run the example | Inspect |
+| --- | --- | --- |
+| [Vercel AI SDK](examples/ai-sdk-memory/) | TypeScript · `ToolLoopAgent` | [Both model requests and the final save](examples/ai-sdk-memory/memory.test.ts) |
+| [OpenAI Agents SDK](examples/openai-agents-memory/) | Python · `Runner.run` | [The function result and the original quote](examples/openai-agents-memory/test_memory.py) |
+| [LangChain](examples/langchain-memory/) | Python · `create_agent` | [Per-user context and graph history](examples/langchain-memory/test_memory.py) |
+
 ## Check local agent memory before choosing an integration
 
 On macOS or Linux with Node.js 22+ and Python 3.9+ with SQLite FTS5, run the [local check](https://brain.new/docs/sdk.html?tab=node&mode=local#install) in a fresh directory.
 
 ```sh
-npx brain-new@0.4.31 doctor --json
+npx brain-new@0.4.32 doctor --json
 ```
 
 Inspect `ok`, `results.exactSource` and `results.isolated`. The check uses a temporary store and fictional messages. It tests the SDK. Check your own app separately.
