@@ -1,19 +1,22 @@
 {
   "name": "brain-agent-skills",
-  "version": "1.0.0",
-  "description": "Integrate Brain API briefs into an application or use an authorized read-only Brain tool, with exact source citations.",
+  "version": "1.1.0",
+  "description": "Add persistent memory to a Python or TypeScript app or use an approved Brain tool. Open the exact message behind a citation.",
   "author": {
     "name": "dakshbhatia",
     "url": "https://github.com/dakshbhatia"
   },
   "homepage": "https://brain.new/",
   "license": "MIT",
-  "displayName": "Brain brief",
+  "displayName": "Brain memory",
   "logo": ".claude-plugin/icon.png",
   "keywords": [
     "memory",
     "citations",
     "recall",
-    "skills"
+    "skills",
+    "agent-memory",
+    "python",
+    "typescript"
   ]
 }

@@ -2,14 +2,14 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.dakshbhatia/brain-local-memory",
   "title": "Brain Local Memory",
-  "description": "Save local chat evidence and recall it with citations in an approved personal agent profile.",
+  "description": "Brain is memory for AI agents and apps: every line it recalls opens the exact words it came from.",
   "websiteUrl": "https://brain.new/install.md",
-  "version": "0.2.22",
+  "version": "0.2.23",
   "packages": [
     {
       "registryType": "pypi",
       "identifier": "brain-local-memory",
-      "version": "0.2.22",
+      "version": "0.2.23",
       "runtimeHint": "uvx",
       "packageArguments": [
         { "type": "positional", "value": "local" },

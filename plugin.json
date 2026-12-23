@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "brain-agent-skills",
-  "version": "1.0.0",
-  "description": "Integrate Brain API briefs into an application or use an authorized read-only Brain tool, with exact source citations.",
+  "version": "1.1.0",
+  "description": "Add persistent memory to a Python or TypeScript app or use an approved Brain tool. Open the exact message behind a citation.",
   "author": {
     "name": "Brain",
     "url": "https://brain.new/"
@@ -12,9 +12,9 @@
   "extensions": {
     "com.openai": {
       "interface": {
-        "displayName": "Brain brief",
+        "displayName": "Brain memory",
         "shortDescription": "Add memory to an app",
-        "longDescription": "Integrate Brain API briefs into an application or use an authorized read-only Brain tool, with exact source citations. Use Brain only when the user asks to integrate it or retrieve prior context for an authorized task. Installing this file grants no access and starts no background work.",
+        "longDescription": "Add persistent memory to a Python or TypeScript app or use an approved Brain tool. Open the exact message behind a citation. Use Brain only when the user asks to integrate it or retrieve prior context for an authorized task. Installing these instructions grants no access and starts no background work.",
         "developerName": "Brain",
         "category": "Developer Tools",
         "websiteURL": "https://brain.new/",

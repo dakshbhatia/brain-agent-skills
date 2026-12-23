@@ -1,17 +1,27 @@
-# Brain brief
+# Brain agent skills
 
 Brain is memory for AI agents and apps: every line it recalls opens the exact words it came from.
+
+## Add persistent memory to a Python or TypeScript app
+
+[Review brain-agent-memory/SKILL.md](skills/brain-agent-memory/SKILL.md). Use it to integrate [brain-new](https://brain.new/docs/agent.md), reopen a citation after a restart and check that a second user sees nothing. [Run the Python-to-Node example](https://brain.new/docs/sdk.html#python-to-node).
+
+```shell
+npx skills@1.12.2 add dakshbhatia/brain-agent-skills --skill brain-agent-memory
+```
+
+## Read from an existing Brain tool
 
 To have an agent add a cited read to your backend, use the Brain brief skill. For source integrations, see [Connectors](https://brain.new/connectors.html).
 
 [Review brain-brief/SKILL.md](https://brain.new/examples/brain-brief/SKILL.md) before installing the integration instructions in a project. Installing this file grants no access and starts no background work.
 
 ```shell
-npx skills@1.10.1 add https://brain.new --list
+npx skills@1.12.2 add dakshbhatia/brain-agent-skills --list
 ```
 
 ```shell
-npx skills@1.10.1 add https://brain.new --skill brain-brief
+npx skills@1.12.2 add dakshbhatia/brain-agent-skills --skill brain-brief
 ```
 
 ## Data handling
