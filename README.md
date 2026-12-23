@@ -10,6 +10,18 @@ Brain is memory for AI agents and apps: every line it recalls opens the exact wo
 npx skills@1.12.2 add dakshbhatia/brain-agent-skills --skill brain-agent-memory
 ```
 
+### Test local memory across sessions with Python and Node.js
+
+[Review the example](examples/python-to-node.sh) and run it from a checkout of this repository on macOS or Linux with Python 3.12+ and Node.js 22+.
+
+```sh
+sh examples/python-to-node.sh
+```
+
+The script installs `brain-new` from PyPI and npm in a temporary directory. Python saves a fictional message. A fresh Node process opens its citation, corrects the message and checks that a second user sees nothing. Python reopens the correction. Node erases both versions. The test uses no API key or model.
+
+For an agent that calls tools, [recall once per user message and save the final answer](https://brain.new/docs/sdk.html#any-other-model-call). The wrapper skips a call whose input ends with only a tool result.
+
 ## Read from an existing Brain tool
 
 To have an agent add a cited read to your backend, use the Brain brief skill. For source integrations, see [Connectors](https://brain.new/connectors.html).

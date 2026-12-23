@@ -1,0 +1,13 @@
+{
+  "$schema": "https://skills.sh/schemas/skills.sh.schema.json",
+  "groupings": [
+    {
+      "title": "Add persistent memory to an app",
+      "skills": ["brain-agent-memory"]
+    },
+    {
+      "title": "Read with citations from an existing Brain tool",
+      "skills": ["brain-brief"]
+    }
+  ]
+}
