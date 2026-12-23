@@ -32,6 +32,12 @@ The script installs `brain-new` from PyPI and npm in a temporary directory. Pyth
 
 ### Vercel AI SDK memory after a tool call
 
+If your app already uses `brain-new` and `ToolLoopAgent`, [review the debugging skill](skills/ai-sdk-memory/SKILL.md). Use it when a preference disappears after a tool result or the same question is saved twice.
+
+```sh
+npx skills@1.12.2 add dakshbhatia/brain-agent-skills --skill ai-sdk-memory
+```
+
 [Run the TypeScript example](examples/ai-sdk-memory/) with a mock model and a local menu tool. Inspect both requests, open the saved quote and check which messages were saved.
 
 For an agent that calls tools, [recall once per user message and save the final answer](https://brain.new/docs/sdk.html#any-other-model-call). The wrapper skips a call whose input ends with only a tool result.

@@ -6,6 +6,10 @@
       "skills": ["brain-agent-memory"]
     },
     {
+      "title": "Debug memory after a Vercel AI SDK tool call",
+      "skills": ["ai-sdk-memory"]
+    },
+    {
       "title": "Read with citations from an existing Brain tool",
       "skills": ["brain-brief"]
     }

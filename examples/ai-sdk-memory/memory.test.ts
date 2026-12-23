@@ -70,7 +70,9 @@ test("a previous session's quote reaches both steps and the final answer is save
   assert.equal(result.receipt.status, "saved");
   assert.equal((await result.citations[0].open()).original.text, fact);
   const saved = await brain.export({ user: "ada" });
-  assert.deepEqual(saved.map(m => m.content).sort(), [fact, question, reply].sort());
+  assert.deepEqual(saved.filter(m => m.role === "user").map(m => m.content).sort(), [fact, question].sort());
+  assert.deepEqual(saved.filter(m => m.role === "assistant").map(m => m.content), [reply]);
+  assert.equal(saved.length, 3);
   assert.deepEqual(await brain.export({ user: "ben" }), []);
   assert.deepEqual((await brain.recall(question, { user: "ben" })).citations, []);
 });
