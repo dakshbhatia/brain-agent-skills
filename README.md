@@ -2,6 +2,16 @@
 
 Brain is memory for AI agents and apps: every line it recalls opens the exact words it came from.
 
+## Check local agent memory before choosing an integration
+
+On macOS or Linux with Node.js 22+ and Python 3.9+ with SQLite FTS5, run the [local check](https://brain.new/docs/sdk.html?tab=node&mode=local#install) in a fresh directory.
+
+```sh
+npx brain-new@0.4.31 doctor --json
+```
+
+Inspect `ok`, `results.exactSource` and `results.isolated`. The check uses a temporary store and fictional messages. It tests the SDK. Check your own app separately.
+
 ## Add persistent memory to a Python or TypeScript app
 
 [Review brain-agent-memory/SKILL.md](skills/brain-agent-memory/SKILL.md). Use it to integrate [brain-new](https://brain.new/docs/agent.md), reopen a citation after a restart and check that a second user sees nothing. [Run the Python-to-Node example](https://brain.new/docs/sdk.html#python-to-node).
@@ -19,6 +29,10 @@ sh examples/python-to-node.sh
 ```
 
 The script installs `brain-new` from PyPI and npm in a temporary directory. Python saves a fictional message. A fresh Node process opens its citation, corrects the message and checks that a second user sees nothing. Python reopens the correction. Node erases both versions. The test uses no API key or model.
+
+### Vercel AI SDK memory after a tool call
+
+[Run the TypeScript example](examples/ai-sdk-memory/) with a mock model and a local menu tool. Inspect both requests, open the saved quote and check which messages were saved.
 
 For an agent that calls tools, [recall once per user message and save the final answer](https://brain.new/docs/sdk.html#any-other-model-call). The wrapper skips a call whose input ends with only a tool result.
 

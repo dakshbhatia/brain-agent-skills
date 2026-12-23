@@ -1,0 +1,17 @@
+{
+  "name": "brain-ai-sdk-memory-example",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.18" },
+  "scripts": {
+    "test": "tsc --noEmit && node --test memory.test.ts"
+  },
+  "dependencies": {
+    "ai": "7.1.20",
+    "brain-new": "0.4.31"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.7",
+    "typescript": "5.9.3"
+  }
+}
