@@ -2,6 +2,16 @@
 
 Brain is memory for AI agents and apps: every line it recalls opens the exact words it came from.
 
+## Add read-only agent memory across sessions
+
+Recall one user’s saved preference. Check permission again after a tool runs. Open the original message behind the quote. Each integration leaves saving to your app.
+
+| Framework | Integration | Use it when |
+| --- | --- | --- |
+| Vercel AI SDK 7 | [TypeScript prepareStep](examples/ai-sdk-memory/prepare-memory.ts) · [Setup](examples/ai-sdk-memory/#use-preparestep-for-read-only-memory) | A tool result drops a quote or the next request includes it twice. |
+| OpenAI Agents SDK | [Python input filter](examples/openai-agents-memory/prepare_memory.py) · [Setup](examples/openai-agents-memory/#keep-recalled-quotes-out-of-session-history) | A returning user starts a new conversation and the prior quote should stay out of the session transcript. |
+| LangChain 1.x | [Python middleware](https://github.com/dakshbhatia/langchain-brain-new#readme) · [PyPI](https://pypi.org/project/langchain-brain-new/) | A graph needs one user’s context across tool steps without changing its message history. |
+
 ## Test persistent memory after a tool call
 
 Each example starts with an order saved by a previous process. Use a scripted model to inspect what the agent sees before and after it checks the menu. No model key is needed.
@@ -78,7 +88,7 @@ npx skills@1.12.2 add dakshbhatia/brain-agent-skills --skill brain-brief
 
 ## Data handling
 
-This package contains instructions. It includes no MCP server, credentials, hooks or background process. It grants no access to prior conversations. Use a mock or approved fictional data for integration tests.
+The skills install instructions only. The framework examples run separately. Installing a skill starts no service and connects no account. It grants no access to prior conversations. Use a mock or approved fictional data for integration tests.
 
 If you separately connect an authorized Brain tool, a question and the authorized user and project identifiers may reach that tool. Recalled text and citations returned to the assistant can include personal information. A separately enabled save can retain messages you ask to remember. Local storage stays on the configured device. Hosted storage at `api.brain.new` retains saved messages under the configured retention and erasure policy. Render hosts the service. With AI enabled, Google Vertex AI can process text. Check authorization before sharing data with an app or model.
 

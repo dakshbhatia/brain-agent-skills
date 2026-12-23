@@ -2,6 +2,16 @@
 
 Use [create_agent with middleware](memory.py) to carry a preference across sessions and a tool call. [Inspect the tests](test_memory.py) to see the model inputs, graph messages and saved turn separately.
 
+## Install the read-only middleware
+
+For a synchronous or async agent, [langchain-brain-new](https://pypi.org/project/langchain-brain-new/) checks permission before a read and before each model request. [Review the setup and limits](https://github.com/dakshbhatia/langchain-brain-new#readme). Use a fresh Python 3.12+ virtual environment.
+
+```sh
+python -m pip install langchain-brain-new==0.1.0
+```
+
+The example below implements its own middleware to show a separate explicit save. Choose one integration for each agent.
+
 ## Run locally
 
 Use Python 3.12 or newer on macOS or Linux with SQLite FTS5. In this directory, create a fresh virtual environment.
