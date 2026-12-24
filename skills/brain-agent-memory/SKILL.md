@@ -21,11 +21,13 @@ Use the project's package manager and check the installed version first.
 
 On PyPI, `brain` is an unrelated distribution. Check [client support](https://brain.new/docs/sdk.html#supported-clients)
 before wrapping. For a direct reply with the [Vercel AI SDK](https://brain.new/docs/ai-sdk-memory.md),
-wrap the model. The wrapper recalls only when the last message contains the
-user's words. It saves a direct reply by default. Skip any second save.
+wrap the model. The wrapper recalls for the user's message and saves a direct
+reply by default. Skip any second save.
 
-If the last message is [only a tool result](https://brain.new/docs/sdk.html#no-memory),
-the wrapper skips recall and does not save that call's answer.
+A follow-up can recall again when it includes the full text-only user question,
+one app function call and its matching result in order. Even with saving off,
+this can send fresh context to the model. Other [tool histories](https://brain.new/docs/sdk.html#no-memory)
+skip the extra read. The follow-up saves neither the question again nor the final answer.
 
 For agents with tools (including the OpenAI Agents SDK and Vercel AI SDK)
 or a custom loop, [use the two calls directly](https://brain.new/docs/sdk.html#any-other-model-call)
