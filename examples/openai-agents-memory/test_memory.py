@@ -6,7 +6,7 @@ import sys
 import tempfile
 import unittest
 from copy import deepcopy
-from unittest.mock import patch
+from unittest.mock import AsyncMock, call, patch
 
 os.environ["BRAIN_TELEMETRY_DISABLED"] = "1"
 os.environ["OPENAI_AGENTS_DISABLE_TRACING"] = "1"
@@ -23,6 +23,10 @@ from prepare_memory import prepare_memory
 FACT = "My usual coffee is an iced oat latte."
 QUESTION = "Is my usual coffee on the menu?"
 REPLY = "Yes, the iced oat latte is available."
+
+
+async def allow_fixture(user, action):
+    return user in {"ada", "ben"} and action in {"read", "send", "save"}
 
 
 class ScriptedModel(Model):
@@ -67,14 +71,17 @@ app.remember([{"role": "user", "content": sys.argv[2]}], user="ada")
         model = ScriptedModel()
         with patch.object(self.store, "recall", wraps=self.store.recall) as read, \
              patch.object(self.store, "remember", wraps=self.store.remember) as write:
-            text, citations, receipt = await answer(self.store, model, user="ada", question=QUESTION)
+            text, citations, receipt = await answer(
+                self.store, model, user="ada", question=QUESTION, authorize=allow_fixture,
+            )
         read.assert_called_once_with(QUESTION, user="ada")
         write.assert_called_once()
         self.assertEqual(len(model.calls), 2)
         for instructions, items in model.calls:
             self.assertNotIn(FACT, instructions)
             user_inputs = [i["content"] for i in items if i.get("role") == "user"]
-            self.assertEqual([json.loads(x) for x in user_inputs], [{"question": QUESTION, "quotes": [FACT]}])
+            self.assertEqual(json.loads(user_inputs[0]), {"saved_quotes": [FACT]})
+            self.assertEqual(user_inputs[1:], [QUESTION])
         result = model.calls[1][1][-1]
         self.assertEqual(result["type"], "function_call_output")
         self.assertEqual(result["call_id"], "menu_1")
@@ -88,7 +95,7 @@ app.remember([{"role": "user", "content": sys.argv[2]}], user="ada")
     async def test_second_user_and_incomplete_reply(self):
         model = ScriptedModel(partial=True)
         with self.assertRaisesRegex(ValueError, "No complete answer"):
-            await answer(self.store, model, user="ben", question=QUESTION)
+            await answer(self.store, model, user="ben", question=QUESTION, authorize=allow_fixture)
         self.assertEqual(len(model.calls), 2)
         for _, items in model.calls:
             self.assertNotIn(FACT, str(items))
@@ -97,8 +104,43 @@ app.remember([{"role": "user", "content": sys.argv[2]}], user="ada")
     async def test_unknown_outcome_is_not_retried(self):
         with patch.object(self.store, "remember", side_effect=TimeoutError) as write:
             with self.assertRaises(TimeoutError):
-                await answer(self.store, ScriptedModel(), user="ada", question=QUESTION)
+                await answer(
+                    self.store, ScriptedModel(), user="ada", question=QUESTION, authorize=allow_fixture,
+                )
             write.assert_called_once()
+
+    async def test_turn_stops_at_each_denied_permission(self):
+        # A permitted read never implies permission to disclose or retain.
+        for decisions, actions, reads, sends in [
+            ([False], ["read"], 0, 0),
+            ([True, False], ["read", "send"], 1, 0),
+            ([True, True, False], ["read", "send", "send"], 1, 1),
+            ([True, True, True, False], ["read", "send", "send", "save"], 1, 2),
+        ]:
+            with self.subTest(actions=actions):
+                model = ScriptedModel()
+                authorize = AsyncMock(side_effect=decisions)
+                with (
+                    patch.object(self.store, "recall", wraps=self.store.recall) as read,
+                    patch.object(self.store, "remember") as write,
+                    self.assertRaises(PermissionError),
+                ):
+                    await answer(self.store, model, user="ada", question=QUESTION, authorize=authorize)
+                self.assertEqual(authorize.await_args_list, [call("ada", action) for action in actions])
+                self.assertEqual(read.call_count, reads)
+                self.assertEqual(len(model.calls), sends)
+                write.assert_not_called()
+
+    async def test_permission_lookup_failure_stops_before_first_send(self):
+        for decision, error in [(None, PermissionError), (TimeoutError(), TimeoutError)]:
+            with self.subTest(decision=decision):
+                model = ScriptedModel()
+                authorize = AsyncMock(side_effect=[True, decision])
+                with patch.object(self.store, "remember") as write, self.assertRaises(error):
+                    await answer(self.store, model, user="ada", question=QUESTION, authorize=authorize)
+                self.assertEqual(authorize.await_args_list, [call("ada", "read"), call("ada", "send")])
+                self.assertEqual(model.calls, [])
+                write.assert_not_called()
 
     async def test_filter_preserves_session_history_and_rechecks_each_call(self):
         session = SQLiteSession("ada-new-thread")
