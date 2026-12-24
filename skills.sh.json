@@ -1,13 +1,16 @@
 {
   "$schema": "https://skills.sh/schemas/skills.sh.schema.json",
+  "hidden": ["brain-brief"],
   "groupings": [
     {
-      "title": "Add persistent memory to an app",
+      "title": "Add persistent memory to a Python or TypeScript app",
+      "description": "Start with a local store. Open the source message behind a quote and check a second user.",
       "skills": ["brain-agent-memory"]
     },
     {
-      "title": "Debug memory after a tool call",
-      "skills": ["ai-sdk-memory", "openai-agents-memory", "langchain-memory"]
+      "title": "Check memory after a tool call",
+      "description": "Inspect model requests in Vercel AI SDK 7, LangChain and the OpenAI Agents SDK. Use fictional messages and check each skill’s audit before installing.",
+      "skills": ["ai-sdk-memory", "langchain-memory", "openai-agents-memory"]
     }
   ]
 }
