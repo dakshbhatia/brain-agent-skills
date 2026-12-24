@@ -1,5 +1,6 @@
 {
   "$schema": "https://skills.sh/schemas/skills.sh.schema.json",
+  "redirects": {"openai-agents-memory": "openai-agents-sdk-memory"},
   "hidden": ["brain-brief"],
   "groupings": [
     {
@@ -10,7 +11,7 @@
     {
       "title": "Check memory after a tool call",
       "description": "Inspect model requests in Vercel AI SDK 7, LangChain and the OpenAI Agents SDK. Use fictional messages and check each skill’s audit before installing.",
-      "skills": ["ai-sdk-memory", "langchain-memory", "openai-agents-memory"]
+      "skills": ["ai-sdk-memory", "langchain-memory", "openai-agents-sdk-memory"]
     }
   ]
 }

@@ -1,10 +1,11 @@
 ---
-name: openai-agents-memory
+name: openai-agents-sdk-memory
 description: Test persistent memory across sessions in the OpenAI Agents SDK for Python with brain-new. Check Runner.run when a tool call loses a preference or permission changes before the next request.
 ---
 
 # Check memory across OpenAI Agents SDK tool calls
 
+For adding memory to an app, see the [app integration guide](https://brain.new/docs/sdk.html).
 Use this diagnostic only when asked to test a Brain integration. Use fictional
 messages, a temporary local store, a scripted model and a read-only menu fixture.
 Keep tracing off. Use no live accounts, private history, API keys or remote models.
@@ -24,7 +25,8 @@ denial or error must stop that operation and all later steps.
 1. Check `read` before recall. When denied, expect zero reads.
 2. Check `send` in `RunConfig.call_model_input_filter` before every model
    request, including the request after a tool result. Deny the first send
-   and expect zero requests. Deny only the second and expect one.
+   and expect zero requests. Have the local tool withdraw permission
+   before returning. Expect exactly one request and no save.
 3. Check `save` just before writing the question and completed final text.
    Expect zero writes for every denial, incomplete reply or tool request.
    If a write times out, preserve the unknown result. Never retry it blindly.
@@ -41,4 +43,4 @@ session transcript. An answer can still repeat a quote.
 Check the original message for the authorized test user. A second user
 should see no quote. Report only counts and the first failing check.
 
-[Python example and tests](https://github.com/dakshbhatia/brain-agent-skills/tree/46702f4721fa7a87e7d5210288844ad87d0377b8/examples/openai-agents-memory) · [SDK input filter](https://openai.github.io/openai-agents-python/ref/run/#agents.run.RunConfig.call_model_input_filter)
+[Python example and tests](https://github.com/dakshbhatia/brain-agent-skills/tree/01a773357d11785e63c8c04a12a834c809f1cfd1/examples/openai-agents-memory) · [SDK input filter](https://openai.github.io/openai-agents-python/ref/run/#agents.run.RunConfig.call_model_input_filter)
