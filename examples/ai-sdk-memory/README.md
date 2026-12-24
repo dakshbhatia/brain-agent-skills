@@ -9,7 +9,7 @@ npm ci --ignore-scripts
 npm test
 ```
 
-Expect seven passing tests. The first test writes a fictional coffee order, exits the writer process and opens the
+Expect eight passing tests. The first test writes a fictional coffee order, exits the writer process and opens the
 same local store from a new session. The AI SDK runs a menu tool. Its mock model
 returns scripted answers, so the test checks the requests themselves. It uses no
 provider key. The temporary store is removed after each test.
@@ -22,7 +22,7 @@ To save an answer, call `await answer(brain, model, userId, question, authorize)
 
 ## Use prepareStep for read-only memory
 
-[Review the hook](prepare-memory.ts) for AI SDK 7.1.20 and brain-new 0.4.32. Use a single memory integration per turn. Your server supplies the Brain store, user ID, question, model, tools and an authorization function. Create a fresh hook for each turn.
+[Review the hook](prepare-memory.ts) for AI SDK 7.1.20 and brain-new 0.4.33. Use a single memory integration per turn. Your server supplies the Brain store, user ID, question, model, tools and an authorization function. Create a fresh hook for each turn.
 
 ```ts
 import { ToolLoopAgent } from "ai";
@@ -47,8 +47,11 @@ The hook never calls `remember`. Keep `citations` with the authorized caller. Di
 - Call `recall` once for the signed-in user. The model should receive the saved
   quote in the first request and again alongside the menu result. Treat the
   quote as untrusted data. Keep it out of system instructions.
-- Do not add a second memory wrapper. With [a tool result as the last message](https://brain.new/docs/sdk.html#no-memory),
-  the wrapper skips recall and saving on that step.
+- Use one memory integration. In [brain-new 0.4.33](https://brain.new/docs/status.html#tool-memory-upgrade),
+  the wrapper can read again when the original text question, one function call
+  and its matching result stay in order. The test saves a new preference from a
+  separate session during the tool call. Even with `save: false`, that preference
+  reaches the second model request. The wrapper leaves the final answer unsaved.
 - Save the question and the complete answer together. Leave out the menu result.
   Check the receipt before reporting a save. If its status is `unknown`, follow
   [the recovery guide](https://brain.new/docs/production.html#unknown-writes-and-exact-replay).

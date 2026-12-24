@@ -7,7 +7,7 @@ import test, { type TestContext } from "node:test";
 import { generateText, isStepCount, jsonSchema, tool, ToolLoopAgent } from "ai";
 import { prepareMemory } from "./prepare-memory.ts";
 import { MockLanguageModelV4 } from "ai/test";
-import { Brain } from "brain-new";
+import { Brain, memory } from "brain-new";
 import { answer } from "./memory.ts";
 
 delete process.env.BRAIN_API_KEY;
@@ -102,6 +102,40 @@ test("an unknown save outcome reaches the caller without a retry", async t => {
   const result = await answer(brain, modelWithMenu(), "ada", question, allowFixture);
   assert.equal(result.receipt.status, "unknown");
   assert.equal(write.mock.callCount(), 1);
+});
+
+test("save false still lets a new quote reach the model after one function call", async t => {
+  const config = store(t);
+  const brain = new Brain(config);
+  const first = "I get my usual coffee before the morning train.";
+  await brain.remember([{ role: "user", content: first }], { user: "ada" });
+  const model = modelWithMenu();
+  const menu = tool({
+    inputSchema: jsonSchema<Record<string, never>>({ type: "object", properties: {} }),
+    execute: async () => {
+      // Simulate a separate authorized session saving a preference between requests.
+      const writer = new Brain(config);
+      const receipt = await writer.remember([{ role: "user", content: fact }], { user: "ada" });
+      assert.equal(receipt.status, "saved");
+      return ["espresso", "iced oat latte"];
+    },
+  });
+  const agent = new ToolLoopAgent({
+    model: memory(model, { brain, project: config.project, user: "ada", save: false }),
+    tools: { menu }, maxRetries: 0, stopWhen: isStepCount(2),
+  });
+  await agent.generate({ prompt: question });
+  assert.equal(model.doGenerateCalls.length, 2);
+  const [before, after] = model.doGenerateCalls.map(call => call.prompt);
+  assert.ok(JSON.stringify(before).includes(first));
+  assert.ok(!JSON.stringify(before).includes(fact));
+  assert.equal(JSON.stringify(after).split(fact).length - 1, 1);
+  assert.equal(after.at(-1)?.role, "tool");
+  assert.match(JSON.stringify(after.at(-1)), /espresso/);
+  assert.ok(!JSON.stringify(after.at(-1)).includes(fact));
+  const stored = await brain.export({ user: "ada" });
+  assert.deepEqual(stored.map(m => m.content).sort(), [first, fact].sort());
+  assert.ok(stored.every(m => m.role === "user"));
 });
 
 test("prepareStep checks access twice, preserves the tool and injects the quote once", async t => {
