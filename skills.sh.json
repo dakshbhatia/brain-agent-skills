@@ -8,10 +8,6 @@
     {
       "title": "Debug memory after a tool call",
       "skills": ["ai-sdk-memory", "openai-agents-memory", "langchain-memory"]
-    },
-    {
-      "title": "Read with citations from an existing Brain tool",
-      "skills": ["brain-brief"]
     }
   ]
 }

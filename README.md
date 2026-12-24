@@ -24,6 +24,10 @@ Each example starts with an order saved by a previous process. Use a scripted mo
 
 Review the instructions for your framework, then install the skill in your project.
 
+```sh
+npx skills@1.12.2 add dakshbhatia/brain-agent-skills --list
+```
+
 [Vercel AI SDK skill](skills/ai-sdk-memory/SKILL.md)
 
 ```sh
@@ -73,20 +77,6 @@ sh examples/python-to-node.sh
 ```
 
 The script installs `brain-new` from PyPI and npm in a temporary directory. Python saves a fictional message. A fresh Node process opens its citation, corrects the message and checks that a second user sees nothing. Python reopens the correction. Node erases both versions. The test uses no API key or model.
-
-## Read from an existing Brain tool
-
-To have an agent add a cited read to your backend, use the Brain brief skill. For source integrations, see [Connectors](https://brain.new/connectors.html).
-
-[Review brain-brief/SKILL.md](https://brain.new/examples/brain-brief/SKILL.md) before installing the integration instructions in a project. Installing this file grants no access and starts no background work.
-
-```shell
-npx skills@1.12.2 add dakshbhatia/brain-agent-skills --list
-```
-
-```shell
-npx skills@1.12.2 add dakshbhatia/brain-agent-skills --skill brain-brief
-```
 
 ## Data handling
 
