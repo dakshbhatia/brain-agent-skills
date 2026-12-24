@@ -32,6 +32,8 @@ npx skills@1.12.2 add dakshbhatia/brain-agent-skills --skill ai-sdk-memory
 
 [OpenAI Agents SDK skill](skills/openai-agents-memory/SKILL.md)
 
+[Check the audit](https://skills.sh/dakshbhatia/brain-agent-skills/openai-agents-memory/security/snyk) before installing. If the audit shows Critical, stop the install. [Review the local permission tests](examples/openai-agents-memory/#check-permission-before-each-request) to see what happens when access changes after a tool call.
+
 ```sh
 npx skills@1.12.2 add dakshbhatia/brain-agent-skills --skill openai-agents-memory
 ```

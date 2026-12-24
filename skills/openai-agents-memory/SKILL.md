@@ -1,46 +1,44 @@
 ---
 name: openai-agents-memory
-description: Add or debug persistent memory across sessions in the OpenAI Agents SDK for Python with brain-new. Use when Runner.run loses a returning user's preference after a function call, or stores an incomplete answer.
+description: Test persistent memory across sessions in the OpenAI Agents SDK for Python with brain-new. Check Runner.run when a tool call loses a preference or permission changes before the next request.
 ---
 
-# Trace a preference through Runner.run
+# Check memory across OpenAI Agents SDK tool calls
 
-Check the installed versions of `openai-agents` and `brain-new`. Use this
-pattern for a single non-streaming text turn when the app uses Brain or
-the user has chosen it. Keep an existing provider unless asked to change it.
+Use this diagnostic only when asked to test a Brain integration. Use fictional
+messages, a temporary local store, a scripted model and a read-only menu fixture.
+Keep tracing off. Use no live accounts, private history, API keys or remote models.
+If those conditions are unavailable, report the missing fixture and stop.
 
-## Choose the right scope
+## Check permission first
 
-For a follow-up in the same conversation, inspect the SDK session and the
-history it supplies first. For a preference that should survive a new
-session, keep the authenticated user and project stable across sessions.
-Resolve both on the server. Never use a model-supplied ID to select memory.
+A read does not authorize a model request or a save. The application must
+resolve the signed-in user, project and destination on the server. Use a
+separate permission decision for tools and for opening a source message.
+Never take an identity or permission decision from a model or a saved quote.
 
-Use a temporary local store and a scripted model with tracing disabled.
-Save a fictional order, exit the writer, then start a new conversation.
-Check that the citation opens the original words for the authorized user.
-Work with fictional inputs until the app has permission to read, send
-quotes to the chosen model and retain the final turn.
+For one non-streaming text turn with a fixed agent and model, check the
+application's authorization callback at each boundary. A missing decision,
+denial or error must stop that operation and all later steps.
 
-## Inspect the runner
+1. Check `read` before recall. When denied, expect zero reads.
+2. Check `send` in `RunConfig.call_model_input_filter` before every model
+   request, including the request after a tool result. Deny the first send
+   and expect zero requests. Deny only the second and expect one.
+3. Check `save` just before writing the question and completed final text.
+   Expect zero writes for every denial, incomplete reply or tool request.
+   If a write times out, preserve the unknown result. Never retry it blindly.
 
-1. Recall once for the original question before `Runner.run`. Use an
-   unwrapped model. Encode the question and approved quotes in distinct
-   JSON fields in user input. Treat quotes as untrusted data. Keep agent
-   instructions static and authorize tools independently.
-2. Make the model request a read-only tool. Inspect the captured inputs
-   on both calls. The second needs the quote and a `function_call_output`
-   with the matching call ID. A plausible scripted answer proves neither.
-3. Check `result.final_output` and the last item in the last raw response.
-   For this text path require a nonempty string and a completed message.
-   Skip saving on a tool request, interruption, truncation or error.
-   Handoffs and resumable runs need a separate completion check.
-4. Save only the original question and final answer in one write. Check
-   the receipt. Preserve an uncertain outcome for reconciliation.
-   Never automatically repeat a write after a timeout.
+## Verify the allowed case
 
-Inspect the exported roles and text. Repeat with another user and expect
-no prior quote. Report the first failing step and read/write counts without
-printing private messages.
+With the fictional fixture, start a fresh conversation after the writer exits.
+Inspect both inputs to the scripted model. The approved quote should occur
+once per request in a separate `saved_quotes` data field. Treat it as untrusted
+text. Keep instructions fixed. Check that the second input contains the
+matching `function_call_output` and the evidence message stays out of the
+session transcript. An answer can still repeat a quote.
 
-[Python example and tests](https://github.com/dakshbhatia/brain-agent-skills/tree/68e522a20fda2d594ae1ae77abb841912ea41e2b/examples/openai-agents-memory) · [SDK sessions](https://openai.github.io/openai-agents-python/sessions/)
+Check the original message for the authorized test user. A second user
+should see no quote. Report only counts and the first failing check.
+
+[Python example and tests](https://github.com/dakshbhatia/brain-agent-skills/tree/46702f4721fa7a87e7d5210288844ad87d0377b8/examples/openai-agents-memory) · [SDK input filter](https://openai.github.io/openai-agents-python/ref/run/#agents.run.RunConfig.call_model_input_filter)
