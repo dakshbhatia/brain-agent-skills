@@ -17,7 +17,7 @@ from langchain_core.language_models.fake_chat_models import GenericFakeChatModel
 from langchain_core.messages import AIMessage, HumanMessage, SystemMessage, ToolMessage
 from pydantic import PrivateAttr
 
-from memory import answer, make_agent
+from memory import CoffeeAgent
 
 
 FACT = "My usual coffee is an iced oat latte."
@@ -42,6 +42,10 @@ def responses(partial=False):
                     response_metadata={"finish_reason": "length" if partial else "stop"})
 
 
+def allow_fixture(user, action):
+    return user in {"ada", "ben"} and action in {"read", "send", "save"}
+
+
 class TestMemory(unittest.TestCase):
     def setUp(self):
         root = tempfile.TemporaryDirectory()
@@ -56,10 +60,10 @@ app.remember([{"role": "user", "content": sys.argv[2]}], user="ada")
 
     def test_tool_step_and_second_user_on_the_same_graph(self):
         model = ScriptedModel(messages=iter([*responses(), *responses(partial=True)]))
-        agent = make_agent(model)
+        agent = CoffeeAgent(self.store, model, authorize=allow_fixture)
         with patch.object(self.store, "recall", wraps=self.store.recall) as read, \
              patch.object(self.store, "remember", wraps=self.store.remember) as write:
-            text, citations, receipt = answer(self.store, agent, user="ada", question=QUESTION)
+            text, citations, receipt = agent.answer(user="ada", question=QUESTION)
         read.assert_called_once_with(QUESTION, user="ada")
         write.assert_called_once()
         self.assertEqual(text, REPLY)
@@ -79,7 +83,7 @@ app.remember([{"role": "user", "content": sys.argv[2]}], user="ada")
         self.assertCountEqual([(m["role"], m["content"]) for m in self.store.export(user="ada")],
                               [("user", FACT), ("user", QUESTION), ("assistant", REPLY)])
         with self.assertRaisesRegex(ValueError, "No complete answer"):
-            answer(self.store, agent, user="ben", question=QUESTION)
+            agent.answer(user="ben", question=QUESTION)
         self.assertEqual(len(model._calls), 4)
         for messages in model._calls[2:]:
             self.assertEqual([m.content for m in messages if isinstance(m, HumanMessage)], [QUESTION])
@@ -87,17 +91,49 @@ app.remember([{"role": "user", "content": sys.argv[2]}], user="ada")
         self.assertEqual(self.store.export(user="ben"), [])
 
     def test_context_is_not_written_back_to_graph_messages(self):
-        from memory import TurnContext
         model = ScriptedModel(messages=responses())
-        agent = make_agent(model)
-        result = agent.invoke({"messages": [HumanMessage(content=QUESTION)]},
-                              context=TurnContext((FACT,)))
+        agent = CoffeeAgent(self.store, model, authorize=allow_fixture)
+        context, _ = agent.memory.prepare(user="ada", question=QUESTION)
+        result = agent.graph.invoke({"messages": [HumanMessage(content=QUESTION)]}, context=context)
         self.assertEqual([m.content for m in result["messages"] if isinstance(m, HumanMessage)], [QUESTION])
         self.assertIn(FACT, str(model._calls[1]))
 
     def test_unknown_outcome_is_not_retried(self):
-        agent = make_agent(ScriptedModel(messages=responses()))
+        agent = CoffeeAgent(self.store, ScriptedModel(messages=responses()), authorize=allow_fixture)
         with patch.object(self.store, "remember", side_effect=TimeoutError) as write:
             with self.assertRaises(TimeoutError):
-                answer(self.store, agent, user="ada", question=QUESTION)
+                agent.answer(user="ada", question=QUESTION)
             write.assert_called_once()
+
+    def test_permission_change_during_tool_call(self):
+        for deny in ("read", "first send", "second send", "save", "none"):
+            with self.subTest(deny=deny):
+                events = []
+                model = ScriptedModel(messages=responses())
+
+                def authorize(user, action):
+                    self.assertEqual(user, "ada")
+                    if action == "send":
+                        action = "second send" if "tool" in events else "first send"
+                    events.append(action)
+                    return action != deny
+
+                def menu() -> list[str]:
+                    """Return the menu and record the permission boundary."""
+                    events.append("tool")
+                    return ["iced oat latte"]
+
+                agent = CoffeeAgent(self.store, model, authorize=authorize, menu_tool=menu)
+                with (patch.object(self.store, "recall", wraps=self.store.recall) as read,
+                      patch.object(self.store, "remember", wraps=self.store.remember) as write):
+                    if deny == "none":
+                        agent.answer(user="ada", question=QUESTION)
+                    else:
+                        with self.assertRaises(PermissionError):
+                            agent.answer(user="ada", question=QUESTION)
+                allowed = ["read", "first send", "tool", "second send", "save"]
+                self.assertEqual(events, allowed if deny == "none" else allowed[:allowed.index(deny)+1])
+                self.assertEqual(read.call_count, 0 if deny == "read" else 1)
+                self.assertEqual(write.call_count, 1 if deny == "none" else 0)
+                expected = {"read": 0, "first send": 0, "second send": 1}.get(deny, 2)
+                self.assertEqual(len(model._calls), expected)

@@ -13,7 +13,7 @@ os.environ["OPENAI_AGENTS_DISABLE_TRACING"] = "1"
 os.environ.pop("BRAIN_API_KEY", None)
 os.environ.pop("OPENAI_API_KEY", None)
 
-from agents import Agent, Model, ModelResponse, RunConfig, Runner, SQLiteSession, Usage
+from agents import Agent, Model, ModelResponse, RunConfig, Runner, SQLiteSession, Usage, function_tool
 from brain import Brain
 from openai.types.responses import ResponseFunctionToolCall, ResponseOutputMessage, ResponseOutputText
 
@@ -178,22 +178,39 @@ app.remember([{"role": "user", "content": sys.argv[2]}], user="ada")
         self.assertEqual([m["content"] for m in self.store.export(user="ada")], [FACT])
 
     async def test_filter_stops_disclosure_after_a_tool_call(self):
-        model = ScriptedModel()
-        agent = Agent(name="Cafe", model=model, tools=[menu])
-        events = []
+        for withdraw in (False, True):
+            with self.subTest(withdraw=withdraw):
+                model = ScriptedModel()
+                events = []
+                allowed = True
 
-        async def authorize(user, action):
-            events.append(action)
-            return events.count("send") < 2
+                @function_tool
+                def menu() -> list[str]:
+                    """Read a fictional menu while the test changes the permission."""
+                    nonlocal allowed
+                    events.append("tool")
+                    allowed = not withdraw
+                    return ["iced oat latte"]
 
-        hook, _ = await prepare_memory(
-            self.store, agent, user="ada", question=QUESTION, authorize=authorize,
-        )
-        with self.assertRaisesRegex(PermissionError, "disclosure denied"):
-            await Runner.run(agent, QUESTION, max_turns=2,
-                             run_config=RunConfig(tracing_disabled=True, call_model_input_filter=hook))
-        self.assertEqual(len(model.calls), 1)
-        self.assertEqual(events, ["read", "send", "send"])
+                async def authorize(user, action):
+                    self.assertEqual(user, "ada")
+                    events.append(action)
+                    return allowed
+
+                agent = Agent(name="Cafe", model=model, tools=[menu])
+                hook, _ = await prepare_memory(
+                    self.store, agent, user="ada", question=QUESTION, authorize=authorize,
+                )
+                config = RunConfig(tracing_disabled=True, call_model_input_filter=hook)
+                if withdraw:
+                    with self.assertRaisesRegex(PermissionError, "disclosure denied"):
+                        await Runner.run(agent, QUESTION, max_turns=2, run_config=config)
+                else:
+                    await Runner.run(agent, QUESTION, max_turns=2, run_config=config)
+                self.assertEqual(len(model.calls), 1 if withdraw else 2)
+                self.assertEqual(events, ["read", "send", "tool", "send"])
+                self.assertIn(FACT, str(model.calls[0]))
+                self.assertEqual([m["content"] for m in self.store.export(user="ada")], [FACT])
 
     async def test_filter_handles_denied_read_stale_scope_and_other_user(self):
         model = ScriptedModel()

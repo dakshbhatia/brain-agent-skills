@@ -2,6 +2,10 @@
 
 Use this [Runner example](memory.py) when a returning user expects a preference from a previous conversation to survive a tool call. [Read the tests](test_memory.py) to see exactly what reaches the model and which messages are saved.
 
+## SQLiteSession and memory across conversations
+
+Use [SQLiteSession](https://openai.github.io/openai-agents-python/sessions/) to resume one conversation. For a preference a user has agreed to share in a new conversation, keep the user ID stable and start a fresh session. The [test](test_memory.py) checks which quotes the model receives, verifies the original message behind each citation and changes permission while the menu tool runs.
+
 ## Run locally
 
 Use Python 3.12 or newer on macOS or Linux with SQLite FTS5. In this directory, create a fresh virtual environment.

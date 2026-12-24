@@ -1,4 +1,4 @@
-# Persistent memory for a Vercel AI SDK agent
+# Local memory for Vercel AI SDK 7 and ToolLoopAgent
 
 [Read the TypeScript example](memory.ts) or [inspect the requests in the test](memory.test.ts).
 Use Node.js 22.18+ on macOS or Linux with Python 3.9+ and SQLite FTS5.
@@ -9,14 +9,20 @@ npm ci --ignore-scripts
 npm test
 ```
 
-Expect six passing tests. The first test writes a fictional coffee order, exits the writer process and opens the
+Expect seven passing tests. The first test writes a fictional coffee order, exits the writer process and opens the
 same local store from a new session. The AI SDK runs a menu tool. Its mock model
 returns scripted answers, so the test checks the requests themselves. It uses no
 provider key. The temporary store is removed after each test.
 
+## Choose which information should persist
+
+If the app already keeps one approved setting per user, load it from that store. To trace a recalled preference back to the original message, this example uses `brain-new` with a local SQLite store. The [test](memory.test.ts) opens the source message with `await citation.open()` and compares `original.text` with the words saved before the process exited.
+
+To save an answer, call `await answer(brain, model, userId, question, authorize)` from [memory.ts](memory.ts). The app supplies the signed-in user and checks the current permission for this project and model. When the tool changes that permission, the next `prepareStep` stops the second model request. The example checks `save` separately before writing.
+
 ## Use prepareStep for read-only memory
 
-[Review the hook](prepare-memory.ts) for AI SDK 7.1.20 and brain-new 0.4.32. Use it with an unwrapped model. Your server supplies the Brain store, user ID, question, model, tools and an authorization function. Create a fresh hook for each turn.
+[Review the hook](prepare-memory.ts) for AI SDK 7.1.20 and brain-new 0.4.32. Use a single memory integration per turn. Your server supplies the Brain store, user ID, question, model, tools and an authorization function. Create a fresh hook for each turn.
 
 ```ts
 import { ToolLoopAgent } from "ai";
@@ -41,7 +47,7 @@ The hook never calls `remember`. Keep `citations` with the authorized caller. Di
 - Call `recall` once for the signed-in user. The model should receive the saved
   quote in the first request and again alongside the menu result. Treat the
   quote as untrusted data. Keep it out of system instructions.
-- Use the unwrapped model here. With [a tool result as the last message](https://brain.new/docs/sdk.html#no-memory),
+- Do not add a second memory wrapper. With [a tool result as the last message](https://brain.new/docs/sdk.html#no-memory),
   the wrapper skips recall and saving on that step.
 - Save the question and the complete answer together. Leave out the menu result.
   Check the receipt before reporting a save. If its status is `unknown`, follow

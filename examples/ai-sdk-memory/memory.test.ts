@@ -16,6 +16,8 @@ const fact = "My usual coffee is an iced oat latte.";
 const question = "Is my usual coffee on the menu?";
 const reply = "Yes, the iced oat latte is available.";
 
+const allowFixture = (user: string) => user === "ada" || user === "ben";
+
 function store(t: TestContext) {
   const localPath = mkdtempSync(join(tmpdir(), "coffee-"));
   t.after(() => rmSync(localPath, { recursive: true, force: true }));
@@ -55,14 +57,16 @@ test("a previous session's quote reaches both steps and the final answer is save
   const read = t.mock.method(brain, "recall");
   const write = t.mock.method(brain, "remember");
   const model = modelWithMenu();
-  const result = await answer(brain, model, "ada", question);
+  const result = await answer(brain, model, "ada", question, allowFixture);
   assert.equal(read.mock.callCount(), 1);
   assert.equal(write.mock.callCount(), 1);
   assert.equal(model.doGenerateCalls.length, 2);
   for (const { prompt } of model.doGenerateCalls) {
     const part = prompt.find(m => m.role === "user")?.content[0];
     assert.ok(part?.type === "text");
-    assert.deepEqual(JSON.parse(part.text), { question, savedQuotes: [fact] });
+    assert.deepEqual(JSON.parse(part.text), { savedQuotes: [fact] });
+    assert.equal(JSON.stringify(prompt).split(fact).length - 1, 1);
+    assert.equal(JSON.stringify(prompt).split(question).length - 1, 1);
     assert.ok(!JSON.stringify(prompt.filter(m => m.role === "system")).includes(fact));
   }
   const last = model.doGenerateCalls[1].prompt.at(-1);
@@ -82,11 +86,11 @@ test("a previous session's quote reaches both steps and the final answer is save
 test("an empty store adds no quotes and a truncated reply saves nothing", async t => {
   const brain = new Brain(store(t));
   const model = modelWithMenu(true);
-  await assert.rejects(answer(brain, model, "ben", question), /No complete answer/);
+  await assert.rejects(answer(brain, model, "ben", question, allowFixture), /No complete answer/);
   assert.equal(model.doGenerateCalls.length, 2);
   const part = model.doGenerateCalls[1].prompt.find(m => m.role === "user")?.content[0];
   assert.ok(part?.type === "text");
-  assert.deepEqual(JSON.parse(part.text), { question, savedQuotes: [] });
+  assert.equal(part.text, question);
   assert.deepEqual(await brain.export({ user: "ben" }), []);
 });
 
@@ -95,7 +99,7 @@ test("an unknown save outcome reaches the caller without a retry", async t => {
   const write = t.mock.method(brain, "remember", async () => ({
     status: "unknown" as const, error: "write_outcome_unknown" as const, events: [],
   }));
-  const result = await answer(brain, modelWithMenu(), "ada", question);
+  const result = await answer(brain, modelWithMenu(), "ada", question, allowFixture);
   assert.equal(result.receipt.status, "unknown");
   assert.equal(write.mock.callCount(), 1);
 });
@@ -171,4 +175,33 @@ test("reject a denied read or a stale question, and omit evidence for another us
   assert.equal(b.citations.length, 0);
   for (const call of model.doGenerateCalls) assert.doesNotMatch(JSON.stringify(call.prompt), /savedQuotes|My usual coffee/);
   assert.deepEqual(await brain.export({ user: "ben" }), []);
+});
+
+test("ToolLoopAgent checks each send and the save when permission changes inside the tool", async t => {
+  for (const deny of ["read", "first send", "second send", "save", "none"]) {
+    const brain = new Brain(store(t));
+    await brain.remember([{ role: "user", content: fact }], { user: "ada" });
+    const read = t.mock.method(brain, "recall");
+    const write = t.mock.method(brain, "remember");
+    const model = modelWithMenu();
+    let toolRan = false;
+    const events: string[] = [];
+    const run = () => answer(brain, model, "ada", question, async (user, action) => {
+      assert.equal(user, "ada");
+      const check = action === "send" ? (toolRan ? "second send" : "first send") : action;
+      events.push(check);
+      return check !== deny;
+    }, async () => {
+      toolRan = true;
+      return ["iced oat latte"];
+    });
+    if (deny === "none") await run();
+    else await assert.rejects(run(), /denied/);
+    const sequence = ["read", "first send", "second send", "save"];
+    assert.deepEqual(events, deny === "none" ? sequence : sequence.slice(0, sequence.indexOf(deny) + 1));
+    assert.equal(read.mock.callCount(), deny === "read" ? 0 : 1);
+    assert.equal(write.mock.callCount(), deny === "none" ? 1 : 0);
+    assert.equal(model.doGenerateCalls.length, ["read", "first send"].includes(deny) ? 0 : deny === "second send" ? 1 : 2);
+    assert.equal(toolRan, !["read", "first send"].includes(deny));
+  }
 });

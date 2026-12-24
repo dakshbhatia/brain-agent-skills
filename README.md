@@ -4,19 +4,23 @@ Brain is memory for AI agents and apps: every line it recalls opens the exact wo
 
 To add memory to a Python or TypeScript app, start with [brain-agent-memory](skills/brain-agent-memory/SKILL.md). To test what happens after a tool call, choose your framework below.
 
+## Local long-term memory without a model key
+
+Keep a simple setting such as a language code in the app’s existing store. If a user asks where a preference came from, open the source message behind it. The examples below save a fictional order in a temporary SQLite store, start a new process and compare the recalled quote with the original message.
+
 ## Add read-only agent memory across sessions
 
-Recall one user’s saved preference. Check permission again after a tool runs. Open the original message behind the quote. Each integration leaves saving to your app.
+These hooks check permission before recall and each model request. Your app decides whether to save a completed turn.
 
 | Framework | Integration | Use it when |
 | --- | --- | --- |
-| Vercel AI SDK 7 | [TypeScript prepareStep](examples/ai-sdk-memory/prepare-memory.ts) · [Setup](examples/ai-sdk-memory/#use-preparestep-for-read-only-memory) | A tool result drops a quote or the next request includes it twice. |
-| OpenAI Agents SDK | [Python input filter](examples/openai-agents-memory/prepare_memory.py) · [Setup](examples/openai-agents-memory/#keep-recalled-quotes-out-of-session-history) | A returning user starts a new conversation and the prior quote should stay out of the session transcript. |
-| LangChain 1.x | [Python middleware](https://github.com/dakshbhatia/langchain-brain-new#readme) · [PyPI](https://pypi.org/project/langchain-brain-new/) | A graph needs one user’s context across tool steps without changing its message history. |
+| Vercel AI SDK 7 `ToolLoopAgent` | [TypeScript prepareStep](examples/ai-sdk-memory/prepare-memory.ts) · [Setup](examples/ai-sdk-memory/#use-preparestep-for-read-only-memory) | A tool result drops a quote or the next request includes it twice. |
+| OpenAI Agents SDK `SQLiteSession` | [Python input filter](examples/openai-agents-memory/prepare_memory.py) · [Setup](examples/openai-agents-memory/#keep-recalled-quotes-out-of-session-history) | A returning user starts a new conversation and the prior quote should stay out of the session transcript. |
+| LangChain 1.x `create_agent` | [Python middleware](https://github.com/dakshbhatia/langchain-brain-new#readme) · [PyPI](https://pypi.org/project/langchain-brain-new/) | A graph needs one user’s context across tool steps without changing its message history. |
 
 ## Test persistent memory after a tool call
 
-Each example starts with an order saved by a previous process. Use a scripted model to inspect what the agent sees before and after it checks the menu. No model key is needed.
+Use a scripted model and a local menu tool. With permission, expect two model requests and one save. Withdraw model access while the tool runs and expect one request and no save. Check the actual model inputs. A scripted reply can mention a drink that the model never saw.
 
 | Framework | Run the example | Inspect |
 | --- | --- | --- |
