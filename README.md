@@ -2,6 +2,8 @@
 
 Brain is memory for AI agents and apps: every line it recalls opens the exact words it came from.
 
+To add memory to a Python or TypeScript app, start with [brain-agent-memory](skills/brain-agent-memory/SKILL.md). To test what happens after a tool call, choose your framework below.
+
 ## Add read-only agent memory across sessions
 
 Recall one user’s saved preference. Check permission again after a tool runs. Open the original message behind the quote. Each integration leaves saving to your app.
@@ -22,7 +24,7 @@ Each example starts with an order saved by a previous process. Use a scripted mo
 | [OpenAI Agents SDK](examples/openai-agents-memory/) | Python · `Runner.run` | [The function result and the original quote](examples/openai-agents-memory/test_memory.py) |
 | [LangChain](examples/langchain-memory/) | Python · `create_agent` | [Per-user context and graph history](examples/langchain-memory/test_memory.py) |
 
-Review the instructions for your framework, then install the skill in your project.
+Review the instructions and audit for the skill you need. In [skills 1.12.2](https://github.com/vercel-labs/skills/blob/248fea646fa7fdc2ebee05b7c083550047bc884b/src/commands/add/add.ts#L579-L609), a Critical rating on any selected skill can stop an unattended install of the entire catalog.
 
 ```sh
 npx skills@1.12.2 add dakshbhatia/brain-agent-skills --list
@@ -34,7 +36,7 @@ npx skills@1.12.2 add dakshbhatia/brain-agent-skills --list
 npx skills@1.12.2 add dakshbhatia/brain-agent-skills --skill ai-sdk-memory
 ```
 
-[OpenAI Agents SDK skill](skills/openai-agents-memory/SKILL.md)
+[OpenAI Agents SDK skill](skills/openai-agents-memory/SKILL.md) · Test read, send and save permissions with fictional data.
 
 [Check the audit](https://skills.sh/dakshbhatia/brain-agent-skills/openai-agents-memory/security/snyk) before installing. If the audit shows Critical, stop the install. [Review the local permission tests](examples/openai-agents-memory/#check-permission-before-each-request) to see what happens when access changes after a tool call.
 
