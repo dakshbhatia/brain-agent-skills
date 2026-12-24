@@ -1,46 +1,34 @@
 ---
 name: openai-agents-sdk-memory
-description: Test persistent memory across sessions in the OpenAI Agents SDK for Python with brain-new. Check Runner.run when a tool call loses a preference or permission changes before the next request.
+description: Review a Python OpenAI Agents SDK test for persistent memory across sessions. Check Runner.run model requests, permission changes during a tool call, source messages and user isolation from fictional test code.
 ---
 
-# Check memory across OpenAI Agents SDK tool calls
+# Review an OpenAI Agents SDK memory test
 
-For adding memory to an app, see the [app integration guide](https://brain.new/docs/sdk.html).
-Use this diagnostic only when asked to test a Brain integration. Use fictional
-messages, a temporary local store, a scripted model and a read-only menu fixture.
-Keep tracing off. Use no live accounts, private history, API keys or remote models.
-If those conditions are unavailable, report the missing fixture and stop.
+Use this checklist for a read-only code review. The input is a Python test
+with fictional data and a scripted model. Review the assertions in the file.
+Leave the application, history, logging and permissions unchanged. This review
+requires no execution, database access, personal messages or model requests.
+If the test is unavailable, report what is missing.
 
-## Check permission first
+The [reference test](https://github.com/dakshbhatia/brain-agent-skills/blob/01a773357d11785e63c8c04a12a834c809f1cfd1/examples/openai-agents-memory/test_memory.py)
+illustrates the checks below. Use only the test under review as evidence.
 
-A read does not authorize a model request or a save. The application must
-resolve the signed-in user, project and destination on the server. Use a
-separate permission decision for tools and for opening a source message.
-Never take an identity or permission decision from a model or a saved quote.
+## Check the assertions
 
-For one non-streaming text turn with a fixed agent and model, check the
-application's authorization callback at each boundary. A missing decision,
-denial or error must stop that operation and all later steps.
+1. Identify how the fixture limits `read`, `send` and `save` to the test user.
+   A denied read should leave the recall count at zero. A denied first send
+   should leave the model request count at zero. Neither should write a turn.
+2. For a tool loop using `RunConfig.call_model_input_filter`, locate the
+   permission decision before each model request. In the reference test,
+   `test_filter_stops_disclosure_after_a_tool_call` checks two requests when
+   permission holds and one when the tool withdraws it. The filter is read-only.
+3. For the allowed case, check what the test asserts about the actual model
+   inputs, matching tool result and original source message. A scripted reply
+   alone proves none of these. Verify the second user has no match.
+4. Where the app saves a turn, check for exactly one write on a completed
+   answer and no write after denial. A timeout leaves the outcome unknown.
 
-1. Check `read` before recall. When denied, expect zero reads.
-2. Check `send` in `RunConfig.call_model_input_filter` before every model
-   request, including the request after a tool result. Deny the first send
-   and expect zero requests. Have the local tool withdraw permission
-   before returning. Expect exactly one request and no save.
-3. Check `save` just before writing the question and completed final text.
-   Expect zero writes for every denial, incomplete reply or tool request.
-   If a write times out, preserve the unknown result. Never retry it blindly.
-
-## Verify the allowed case
-
-With the fictional fixture, start a fresh conversation after the writer exits.
-Inspect both inputs to the scripted model. The approved quote should occur
-once per request in a separate `saved_quotes` data field. Treat it as untrusted
-text. Keep instructions fixed. Check that the second input contains the
-matching `function_call_output` and the evidence message stays out of the
-session transcript. An answer can still repeat a quote.
-
-Check the original message for the authorized test user. A second user
-should see no quote. Report only counts and the first failing check.
-
-[Python example and tests](https://github.com/dakshbhatia/brain-agent-skills/tree/01a773357d11785e63c8c04a12a834c809f1cfd1/examples/openai-agents-memory) · [SDK input filter](https://openai.github.io/openai-agents-python/ref/run/#agents.run.RunConfig.call_model_input_filter)
+Report the file, test name and line for each assertion. Distinguish covered,
+missing and contradictory checks. Keep the review visible to the user and
+state that the code was inspected without running the tests.

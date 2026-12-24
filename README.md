@@ -40,9 +40,9 @@ npx skills@1.12.2 add dakshbhatia/brain-agent-skills --list
 npx skills@1.12.2 add dakshbhatia/brain-agent-skills --skill ai-sdk-memory
 ```
 
-[OpenAI Agents SDK skill](skills/openai-agents-sdk-memory/SKILL.md) · Test read, send and save permissions with fictional data.
+[OpenAI Agents SDK review checklist](skills/openai-agents-sdk-memory/SKILL.md) · Inspect an existing Python test with fictional data.
 
-This diagnostic moved from `openai-agents-memory` to `openai-agents-sdk-memory`. The [earlier Snyk audit](https://skills.sh/dakshbhatia/brain-agent-skills/openai-agents-memory/security/snyk) rated a prior version Critical. [See the corrected file and review request](https://github.com/vercel-labs/skills/issues/3325#issuecomment-8014533353). Wait for the [current audit](https://skills.sh/dakshbhatia/brain-agent-skills/openai-agents-sdk-memory/security/snyk) before installing. If it shows Critical, stop. [Review the local permission tests](examples/openai-agents-memory/#check-permission-before-each-request) to see what happens when access changes during a tool call.
+**Do not install this diagnostic.** The [audit of the renamed diagnostic](https://skills.sh/dakshbhatia/brain-agent-skills/openai-agents-sdk-memory/security/snyk) rated its tracing and history instructions Critical. The revised checklist only reviews assertions in a test file. It requires no execution or store access. See the [previous audit](https://skills.sh/dakshbhatia/brain-agent-skills/openai-agents-memory/security/snyk) and [local permission tests](examples/openai-agents-memory/#check-permission-before-each-request).
 
 [LangChain skill](skills/langchain-memory/SKILL.md)
 
