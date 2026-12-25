@@ -1,12 +1,63 @@
-# Brain agent skills
+# Brain for TypeScript and Python: memory for AI agents and apps
 
 Brain is memory for AI agents and apps: every line it recalls opens the exact words it came from.
 
-To add memory to a Python or TypeScript app, start with [brain-agent-memory](skills/brain-agent-memory/SKILL.md). To test what happens after a tool call, choose your framework below.
+Install `brain-new` from [npm](https://www.npmjs.com/package/brain-new) or [PyPI](https://pypi.org/project/brain-new/).
+In Python, import `brain`. The PyPI package named `brain` is unrelated.
+For a coding agent, start with the [app memory skill](skills/brain-agent-memory/SKILL.md)
+or the [framework examples](#add-read-only-agent-memory-across-sessions).
+
+**Getting an error?** [Look up the SDK message](https://brain.new/docs/errors.html#sdk-messages),
+[see why recall found nothing](https://brain.new/docs/errors.html#empty-recall) or
+[open a public issue](https://github.com/dakshbhatia/brain-agent-skills/issues/new).
+Include the SDK version, the call and the error code. Leave out keys and private messages.
 
 ## Local long-term memory without a model key
 
-Keep a simple setting such as a language code in the app’s existing store. If a user asks where a preference came from, open the source message behind it. The examples below save a fictional order in a temporary SQLite store, start a new process and compare the recalled quote with the original message.
+If a chatbot forgets a preference between sessions, save the user’s words and recall them
+when the user returns. To check the provenance of a quote, open its citation and read the
+source message. Keep a simple setting such as a language code in the app’s existing store.
+
+Run one block in an empty directory. It saves a fictional order in a local SQLite store at `./memory`
+and prints the original message. You need no API key, account, model or server.
+
+New direct installs in an interactive terminal share [usage counts](https://brain.new/telemetry)
+by default at setup or the first save to a new local store. Brain prints a one-time notice and
+excludes message text. To opt out, run `export BRAIN_TELEMETRY_DISABLED=1` first.
+
+**TypeScript or JavaScript** · Node.js 22+ on macOS or Linux with `python3` 3.9+ on your `PATH` and SQLite FTS5
+
+```bash
+npm install brain-new &&
+node --input-type=module <<'EOF'
+import { Brain } from "brain-new";
+
+const app = new Brain({ project: "coffee", localPath: "memory" });
+await app.remember([{ role: "user", content: "My usual coffee is an iced oat latte." }], { user: "user_123" });
+const { citations } = await app.recall("What’s my usual coffee order?", { user: "user_123" });
+console.log((await citations[0].open()).original.text);
+EOF
+```
+
+**Python 3.12+** on macOS or Linux with SQLite FTS5
+
+```bash
+python3 -m venv .venv && . .venv/bin/activate &&
+python -m pip install brain-new &&
+python - <<'PY'
+from brain import Brain
+
+app = Brain(project="coffee", local_path="memory")
+app.remember([{"role": "user", "content": "My usual coffee is an iced oat latte."}], user="user_123")
+print(app.recall("What’s my usual coffee order?", user="user_123").citations[0].open()["original"]["text"])
+PY
+```
+
+Both print `My usual coffee is an iced oat latte.`
+
+To add memory to an app that already calls a model, give your coding agent
+[the app guide](https://brain.new/docs/agent.md). To check that a saved message survives a restart,
+[run the Python-to-Node example](#test-local-memory-across-sessions-with-python-and-nodejs).
 
 ## Add read-only agent memory across sessions
 
@@ -50,14 +101,14 @@ npx skills@1.12.2 add dakshbhatia/brain-agent-skills --skill ai-sdk-memory
 npx skills@1.12.2 add dakshbhatia/brain-agent-skills --skill langchain-memory
 ```
 
-With `brain-new` 0.4.33, a follow-up that includes the original text question, one app function call and its matching result can send fresh memory to the model even with saving off. The wrapper leaves the result alone and does not save the final answer. To keep that answer, [call recall and remember directly](https://brain.new/docs/sdk.html#any-other-model-call). [Check which calls skip memory](https://brain.new/docs/sdk.html#no-memory).
+With `brain-new` 0.4.36, a follow-up that includes the original text question, one app function call and its matching result can send fresh memory to the model even with saving off. The wrapper leaves the result alone and does not save the final answer. To keep that answer, [call recall and remember directly](https://brain.new/docs/sdk.html#any-other-model-call). [Check which calls skip memory](https://brain.new/docs/sdk.html#no-memory).
 
 ## Check local agent memory before choosing an integration
 
 On macOS or Linux with Node.js 22+ and Python 3.9+ with SQLite FTS5, run the [local check](https://brain.new/docs/sdk.html?tab=node&mode=local#install) in a fresh directory.
 
 ```sh
-npx brain-new@0.4.33 doctor --json
+npx brain-new@0.4.36 doctor --json
 ```
 
 Inspect `ok`, `results.exactSource` and `results.isolated`. The check uses a temporary store and fictional messages. It tests the SDK. Check your own app separately.
