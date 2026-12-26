@@ -4,12 +4,12 @@
   "title": "Brain Local Memory",
   "description": "Brain is memory for AI agents and apps: every line it recalls opens the exact words it came from.",
   "websiteUrl": "https://brain.new/install.md",
-  "version": "0.2.24",
+  "version": "0.2.25",
   "packages": [
     {
       "registryType": "pypi",
       "identifier": "brain-local-memory",
-      "version": "0.2.24",
+      "version": "0.2.25",
       "runtimeHint": "uvx",
       "packageArguments": [
         { "type": "positional", "value": "local" },

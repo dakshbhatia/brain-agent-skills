@@ -22,7 +22,7 @@ To save an answer, call `await answer(brain, model, userId, question, authorize)
 
 ## Use prepareStep for read-only memory
 
-[Review the hook](prepare-memory.ts) for AI SDK 7.1.20 and brain-new 0.4.33. Use a single memory integration per turn. Your server supplies the Brain store, user ID, question, model, tools and an authorization function. Create a fresh hook for each turn.
+[Review the hook](prepare-memory.ts) for AI SDK 7.1.20 and brain-new 0.4.36. Use a single memory integration per turn. Your server supplies the Brain store, user ID, question, model, tools and an authorization function. Create a fresh hook for each turn.
 
 ```ts
 import { ToolLoopAgent } from "ai";
@@ -47,7 +47,7 @@ The hook never calls `remember`. Keep `citations` with the authorized caller. Di
 - Call `recall` once for the signed-in user. The model should receive the saved
   quote in the first request and again alongside the menu result. Treat the
   quote as untrusted data. Keep it out of system instructions.
-- Use one memory integration. In [brain-new 0.4.33](https://brain.new/docs/status.html#tool-memory-upgrade),
+- Use one memory integration. From [brain-new 0.4.33](https://brain.new/docs/status.html#tool-memory-upgrade) on,
   the wrapper can read again when the original text question, one function call
   and its matching result stay in order. The test saves a new preference from a
   separate session during the tool call. Even with `save: false`, that preference

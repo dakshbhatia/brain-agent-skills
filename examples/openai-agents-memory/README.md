@@ -33,7 +33,7 @@ These counts come from the [scripted two-step test](test_memory.py). A model or 
 
 ## Keep recalled quotes out of session history
 
-Use the [read-only input filter](prepare_memory.py) with openai-agents 0.29.0 and brain-new 0.4.33. Your server supplies the store, signed-in user, question, model, tools and async authorization function. Use a separate authorized SDK session for each conversation.
+Use the [read-only input filter](prepare_memory.py) with openai-agents 0.29.0 and brain-new 0.4.36. Your server supplies the store, signed-in user, question, model, tools and async authorization function. Use a separate authorized SDK session for each conversation.
 
 ```python
 from agents import Agent, RunConfig, Runner
