@@ -101,14 +101,14 @@ npx skills@1.12.2 add dakshbhatia/brain-agent-skills --skill ai-sdk-memory
 npx skills@1.12.2 add dakshbhatia/brain-agent-skills --skill langchain-memory
 ```
 
-With `brain-new` 0.4.36, a follow-up that includes the original text question, one app function call and its matching result can send fresh memory to the model even with saving off. The wrapper leaves the result alone and does not save the final answer. To keep that answer, [call recall and remember directly](https://brain.new/docs/sdk.html#any-other-model-call). [Check which calls skip memory](https://brain.new/docs/sdk.html#no-memory).
+With `brain-new` 0.4.37, a follow-up that includes the original text question, one app function call and its matching result can send fresh memory to the model even with saving off. The wrapper leaves the result alone and does not save the final answer. To keep that answer, [call recall and remember directly](https://brain.new/docs/sdk.html#any-other-model-call). [Check which calls skip memory](https://brain.new/docs/sdk.html#no-memory).
 
 ## Check local agent memory before choosing an integration
 
 On macOS or Linux with Node.js 22+ and Python 3.9+ with SQLite FTS5, run the [local check](https://brain.new/docs/sdk.html?tab=node&mode=local#install) in a fresh directory.
 
 ```sh
-npx brain-new@0.4.36 doctor --json
+npx brain-new@0.4.37 doctor --json
 ```
 
 Inspect `ok`, `results.exactSource` and `results.isolated`. The check uses a temporary store and fictional messages. It tests the SDK. Check your own app separately.

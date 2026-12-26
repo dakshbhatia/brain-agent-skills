@@ -22,7 +22,7 @@ To save an answer, call `await answer(brain, model, userId, question, authorize)
 
 ## Use prepareStep for read-only memory
 
-[Review the hook](prepare-memory.ts) for AI SDK 7.1.20 and brain-new 0.4.36. Use a single memory integration per turn. Your server supplies the Brain store, user ID, question, model, tools and an authorization function. Create a fresh hook for each turn.
+[Review the hook](prepare-memory.ts) for AI SDK 7.1.20 and brain-new 0.4.37. Use a single memory integration per turn. Your server supplies the Brain store, user ID, question, model, tools and an authorization function. Create a fresh hook for each turn.
 
 ```ts
 import { ToolLoopAgent } from "ai";
