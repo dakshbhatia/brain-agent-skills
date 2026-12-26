@@ -26,7 +26,7 @@ REPLY = "Yes, the iced oat latte is available."
 
 
 async def allow_fixture(user, action):
-    return user in {"ada", "ben"} and action in {"read", "send", "save"}
+    return user in {"user_123", "user_456"} and action in {"read", "send", "save"}
 
 
 class ScriptedModel(Model):
@@ -63,7 +63,7 @@ class TestRunner(unittest.IsolatedAsyncioTestCase):
 import sys
 from brain import Brain
 app = Brain(project="coffee", local_path=sys.argv[1])
-app.remember([{"role": "user", "content": sys.argv[2]}], user="ada")
+app.remember([{"role": "user", "content": sys.argv[2]}], user="user_123")
 """, root.name, FACT], check=True)
         self.store = Brain(project="coffee", local_path=root.name)
 
@@ -72,9 +72,9 @@ app.remember([{"role": "user", "content": sys.argv[2]}], user="ada")
         with patch.object(self.store, "recall", wraps=self.store.recall) as read, \
              patch.object(self.store, "remember", wraps=self.store.remember) as write:
             text, citations, receipt = await answer(
-                self.store, model, user="ada", question=QUESTION, authorize=allow_fixture,
+                self.store, model, user="user_123", question=QUESTION, authorize=allow_fixture,
             )
-        read.assert_called_once_with(QUESTION, user="ada")
+        read.assert_called_once_with(QUESTION, user="user_123")
         write.assert_called_once()
         self.assertEqual(len(model.calls), 2)
         for instructions, items in model.calls:
@@ -89,23 +89,23 @@ app.remember([{"role": "user", "content": sys.argv[2]}], user="ada")
         self.assertEqual(text, REPLY)
         self.assertEqual(citations[0].open()["original"]["text"], FACT)
         self.assertEqual(len(receipt.saved), 2)
-        self.assertCountEqual([(m["role"], m["content"]) for m in self.store.export(user="ada")],
+        self.assertCountEqual([(m["role"], m["content"]) for m in self.store.export(user="user_123")],
                               [("user", FACT), ("user", QUESTION), ("assistant", REPLY)])
 
     async def test_second_user_and_incomplete_reply(self):
         model = ScriptedModel(partial=True)
         with self.assertRaisesRegex(ValueError, "No complete answer"):
-            await answer(self.store, model, user="ben", question=QUESTION, authorize=allow_fixture)
+            await answer(self.store, model, user="user_456", question=QUESTION, authorize=allow_fixture)
         self.assertEqual(len(model.calls), 2)
         for _, items in model.calls:
             self.assertNotIn(FACT, str(items))
-        self.assertEqual(self.store.export(user="ben"), [])
+        self.assertEqual(self.store.export(user="user_456"), [])
 
     async def test_unknown_outcome_is_not_retried(self):
         with patch.object(self.store, "remember", side_effect=TimeoutError) as write:
             with self.assertRaises(TimeoutError):
                 await answer(
-                    self.store, ScriptedModel(), user="ada", question=QUESTION, authorize=allow_fixture,
+                    self.store, ScriptedModel(), user="user_123", question=QUESTION, authorize=allow_fixture,
                 )
             write.assert_called_once()
 
@@ -125,8 +125,8 @@ app.remember([{"role": "user", "content": sys.argv[2]}], user="ada")
                     patch.object(self.store, "remember") as write,
                     self.assertRaises(PermissionError),
                 ):
-                    await answer(self.store, model, user="ada", question=QUESTION, authorize=authorize)
-                self.assertEqual(authorize.await_args_list, [call("ada", action) for action in actions])
+                    await answer(self.store, model, user="user_123", question=QUESTION, authorize=authorize)
+                self.assertEqual(authorize.await_args_list, [call("user_123", action) for action in actions])
                 self.assertEqual(read.call_count, reads)
                 self.assertEqual(len(model.calls), sends)
                 write.assert_not_called()
@@ -137,13 +137,13 @@ app.remember([{"role": "user", "content": sys.argv[2]}], user="ada")
                 model = ScriptedModel()
                 authorize = AsyncMock(side_effect=[True, decision])
                 with patch.object(self.store, "remember") as write, self.assertRaises(error):
-                    await answer(self.store, model, user="ada", question=QUESTION, authorize=authorize)
-                self.assertEqual(authorize.await_args_list, [call("ada", "read"), call("ada", "send")])
+                    await answer(self.store, model, user="user_123", question=QUESTION, authorize=authorize)
+                self.assertEqual(authorize.await_args_list, [call("user_123", "read"), call("user_123", "send")])
                 self.assertEqual(model.calls, [])
                 write.assert_not_called()
 
     async def test_filter_preserves_session_history_and_rechecks_each_call(self):
-        session = SQLiteSession("ada-new-thread")
+        session = SQLiteSession("user_123-new-thread")
         self.addCleanup(session.close)
         model = ScriptedModel()
         agent = Agent(name="Cafe", model=model, tools=[menu],
@@ -156,14 +156,14 @@ app.remember([{"role": "user", "content": sys.argv[2]}], user="ada")
 
         with patch.object(self.store, "recall", wraps=self.store.recall) as read:
             hook, citations = await prepare_memory(
-                self.store, agent, user="ada", question=QUESTION, authorize=authorize,
+                self.store, agent, user="user_123", question=QUESTION, authorize=authorize,
             )
             result = await Runner.run(
                 agent, QUESTION, session=session, max_turns=2,
                 run_config=RunConfig(tracing_disabled=True, call_model_input_filter=hook),
             )
-            read.assert_called_once_with(QUESTION, user="ada")
-        self.assertEqual(events, [("ada", "read"), ("ada", "send"), ("ada", "send")])
+            read.assert_called_once_with(QUESTION, user="user_123")
+        self.assertEqual(events, [("user_123", "read"), ("user_123", "send"), ("user_123", "send")])
         self.assertEqual(citations[0].open()["original"]["text"], FACT)
         self.assertEqual(len(model.calls), 2)
         for instructions, inputs in model.calls:
@@ -175,7 +175,7 @@ app.remember([{"role": "user", "content": sys.argv[2]}], user="ada")
         self.assertEqual([i["content"] for i in history if i.get("role") == "user"], [QUESTION])
         self.assertNotIn(FACT, str(history))
         self.assertNotIn(FACT, str(result.to_input_list()))
-        self.assertEqual([m["content"] for m in self.store.export(user="ada")], [FACT])
+        self.assertEqual([m["content"] for m in self.store.export(user="user_123")], [FACT])
 
     async def test_filter_stops_disclosure_after_a_tool_call(self):
         for withdraw in (False, True):
@@ -193,13 +193,13 @@ app.remember([{"role": "user", "content": sys.argv[2]}], user="ada")
                     return ["iced oat latte"]
 
                 async def authorize(user, action):
-                    self.assertEqual(user, "ada")
+                    self.assertEqual(user, "user_123")
                     events.append(action)
                     return allowed
 
                 agent = Agent(name="Cafe", model=model, tools=[menu])
                 hook, _ = await prepare_memory(
-                    self.store, agent, user="ada", question=QUESTION, authorize=authorize,
+                    self.store, agent, user="user_123", question=QUESTION, authorize=authorize,
                 )
                 config = RunConfig(tracing_disabled=True, call_model_input_filter=hook)
                 if withdraw:
@@ -210,25 +210,25 @@ app.remember([{"role": "user", "content": sys.argv[2]}], user="ada")
                 self.assertEqual(len(model.calls), 1 if withdraw else 2)
                 self.assertEqual(events, ["read", "send", "tool", "send"])
                 self.assertIn(FACT, str(model.calls[0]))
-                self.assertEqual([m["content"] for m in self.store.export(user="ada")], [FACT])
+                self.assertEqual([m["content"] for m in self.store.export(user="user_123")], [FACT])
 
     async def test_filter_handles_denied_read_stale_scope_and_other_user(self):
         model = ScriptedModel()
         agent = Agent(name="Cafe", model=model, tools=[menu])
 
         async def allowed(user, action):
-            return user in ("ada", "ben")
+            return user in ("user_123", "user_456")
 
         with patch.object(self.store, "recall") as read, self.assertRaises(PermissionError):
             await prepare_memory(self.store, agent, user="denied", question=QUESTION, authorize=allowed)
         read.assert_not_called()
-        hook, _ = await prepare_memory(self.store, agent, user="ada", question=QUESTION, authorize=allowed)
+        hook, _ = await prepare_memory(self.store, agent, user="user_123", question=QUESTION, authorize=allowed)
         for target, question in [(agent, "New question"), (Agent(name="Other", model=model), QUESTION)]:
             with self.assertRaisesRegex(PermissionError, "fresh memory"):
                 await Runner.run(target, question, max_turns=2,
                                  run_config=RunConfig(tracing_disabled=True, call_model_input_filter=hook))
         self.assertEqual(model.calls, [])
-        second, citations = await prepare_memory(self.store, agent, user="ben", question=QUESTION, authorize=allowed)
+        second, citations = await prepare_memory(self.store, agent, user="user_456", question=QUESTION, authorize=allowed)
         await Runner.run(agent, QUESTION, max_turns=2,
                          run_config=RunConfig(tracing_disabled=True, call_model_input_filter=second))
         self.assertEqual(citations, ())
