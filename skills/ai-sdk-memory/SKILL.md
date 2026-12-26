@@ -23,7 +23,15 @@ model saw a preference. Inspect the mock's `doGenerateCalls` instead.
 | The reply is visible but missing from storage | The wrapper leaves the answer after a function call unsaved. For an explicit save, inspect the finish reason, final text and receipt. A tool call or a partial response is not a final answer. |
 | The question appears twice | Check for both a wrapped model and an explicit save, or a write in a per-step callback. |
 
-## Keep one owner for the turn
+## Keep a correction with its original
+
+If a user changes an order, save the correction with the original version
+as `replaces`. Ask for `includeDeclarations: true` and pass the formatted
+`recall.text` as untrusted evidence. Sending only `citation.text` loses the
+correction labels. Check both model requests. If the read is partial,
+pause and confirm the order before acting.
+
+## Save the complete answer once
 
 When the app needs the final answer saved, let the app manage this turn.
 Use one memory integration. Check permission to read, send on each step
@@ -44,5 +52,5 @@ and contents. Repeat with a different user and expect no prior quotes.
 A truncated reply should save nothing.
 
 Report which request first lost context, the number of reads and writes,
-and which checks ran. Omit private text. The [TypeScript fixture](https://github.com/dakshbhatia/brain-agent-skills/tree/65e320f3e4cf584d30b14337d6fe9d056a40549e/examples/ai-sdk-memory)
+and which checks ran. Omit private text. The [TypeScript fixture](https://github.com/dakshbhatia/brain-agent-skills/tree/7f9540590d1c0b70d2b79f0ab50f00e5f3d3ddde/examples/ai-sdk-memory)
 shows the two requests and the failure cases.

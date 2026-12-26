@@ -1,6 +1,8 @@
-# Brain for TypeScript and Python: memory for AI agents and apps
+# Agent memory across sessions in TypeScript and Python
 
-Brain is memory for AI agents and apps: every line it recalls opens the exact words it came from.
+Your customer asks for “the usual” in a new chat. Brain can find the order in a previous conversation and open the message the customer wrote.
+
+[Try it with Vercel AI SDK 7](examples/ai-sdk-memory/). The local example checks the order before and after a tool call, including what happens when the customer changes it.
 
 Install `brain-new` from [npm](https://www.npmjs.com/package/brain-new) or [PyPI](https://pypi.org/project/brain-new/).
 In Python, import `brain`. The PyPI package named `brain` is unrelated.
@@ -53,7 +55,7 @@ print(app.recall("What’s my usual coffee order?", user="user_123").citations[0
 PY
 ```
 
-Both print `My usual coffee is an iced oat latte.`
+Both examples print `My usual coffee is an iced oat latte.`
 
 To add memory to an app that already calls a model, give your coding agent
 [the app guide](https://brain.new/docs/agent.md). To check that a saved message survives a restart,
@@ -103,7 +105,7 @@ npx skills@1.12.2 add dakshbhatia/brain-agent-skills --skill langchain-memory
 
 With `brain-new` 0.4.37, a follow-up that includes the original text question, one app function call and its matching result can send fresh memory to the model even with saving off. The wrapper leaves the result alone and does not save the final answer. To keep that answer, [call recall and remember directly](https://brain.new/docs/sdk.html#any-other-model-call). [Check which calls skip memory](https://brain.new/docs/sdk.html#no-memory).
 
-## Check local agent memory before choosing an integration
+## Check a correction after a restart
 
 On macOS or Linux with Node.js 22+ and Python 3.9+ with SQLite FTS5, run the [local check](https://brain.new/docs/sdk.html?tab=node&mode=local#install) in a fresh directory.
 
@@ -131,9 +133,9 @@ sh examples/python-to-node.sh
 
 The script installs `brain-new` from PyPI and npm in a temporary directory. Python saves a fictional message. A fresh Node process opens its citation, corrects the message and checks that a second user sees nothing. Python reopens the correction. Node erases both versions. The test uses no API key or model.
 
-## Data handling
+## What can a skill read?
 
-The skills install instructions only. The framework examples run separately. Installing a skill starts no service and connects no account. It grants no access to prior conversations. Use a mock or approved fictional data for integration tests.
+A skill adds instructions for the coding agent. The framework examples run separately. Installing a skill starts no service and connects no account. It grants no access to prior conversations. Use a mock or approved fictional data for integration tests.
 
 If you separately connect an authorized Brain tool, a question and the authorized user and project identifiers may reach that tool. Recalled text and citations returned to the assistant can include personal information. A separately enabled save can retain messages you ask to remember. Local storage stays on the configured device. Hosted storage at `api.brain.new` retains saved messages under the configured retention and erasure policy. Render hosts the service. With AI enabled, Google Vertex AI can process text. Check authorization before sharing data with an app or model.
 
