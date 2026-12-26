@@ -1,28 +1,31 @@
-# Local memory for Vercel AI SDK 7 and ToolLoopAgent
+# Persistent memory for Vercel AI SDK 7
 
-[Read the TypeScript example](memory.ts) or [inspect the requests in the test](memory.test.ts).
-Use Node.js 22.18+ on macOS or Linux with Python 3.9+ and SQLite FTS5.
-Run these commands from this directory.
+A customer orders an iced oat latte, then changes it to an espresso. A new chat needs the correction, even after a tool runs. If you send both messages as plain strings, the model sees two orders.
+
+[The example](prepare-memory.ts) keeps the link between the messages. It gives `ToolLoopAgent` the same evidence before and after a menu lookup, and checks permission before each request.
+
+## Try it without a model key
+
+From this directory, use Node.js 22.18+ on macOS or Linux with Python 3.9+ and SQLite FTS5.
 
 ```sh
 npm ci --ignore-scripts
 npm test
 ```
 
-Expect eight passing tests. The first test writes a fictional coffee order, exits the writer process and opens the
-same local store from a new session. The AI SDK runs a menu tool. Its mock model
-returns scripted answers, so the test checks the requests themselves. It uses no
-provider key. The temporary store is removed after each test.
+The ten tests run on `ai@7.1.20` and `brain-new@0.4.37`. A scripted model makes the requests easy to inspect. Each test uses a temporary SQLite store.
 
-## Choose which information should persist
+[See the assertions](memory.test.ts). One test opens the original order after the writer exits. Another uses the same order ID for two customers and checks each model request for the other customer’s words. A third withdraws permission inside a tool and checks that the second request never starts.
 
-If the app already keeps one approved setting per user, load it from that store. To trace a recalled preference back to the original message, this example uses `brain-new` with a local SQLite store. The [test](memory.test.ts) opens the source message with `await citation.open()` and compares `original.text` with the words saved before the process exited.
+## Keep a correction with the original
 
-To save an answer, call `await answer(brain, model, userId, question, authorize)` from [memory.ts](memory.ts). The app supplies the signed-in user and checks the current permission for this project and model. When the tool changes that permission, the next `prepareStep` stops the second model request. The example checks `save` separately before writing.
+Save the original receipt. Pass its version as `replaces` when the customer changes their order. With `includeDeclarations: true`, `recall.text` labels which line the new order corrects. The hook sends that text as untrusted evidence. The app keeps the citations so it can open the original messages for an authorized user.
+
+This example stops on a partial recall and asks the app to confirm the order. It does not infer a correction from the date. If the app just needs a single current setting, reading that field may be simpler.
 
 ## Use prepareStep for read-only memory
 
-[Review the hook](prepare-memory.ts) for AI SDK 7.1.20 and brain-new 0.4.36. Use a single memory integration per turn. Your server supplies the Brain store, user ID, question, model, tools and an authorization function. Create a fresh hook for each turn.
+Use this [hook](prepare-memory.ts) with a fresh agent for each question. Your server supplies the authenticated user, store, question, model, tools and permission check.
 
 ```ts
 import { ToolLoopAgent } from "ai";
@@ -42,21 +45,17 @@ The [step hook](https://ai-sdk.dev/docs/agents/loop-control) also works with `ge
 
 The hook never calls `remember`. Keep `citations` with the authorized caller. Discard the hook after use. This example excludes steering, additional step overrides, transport retries and model changes. It checks each step, without intercepting provider-internal retries. For a separate example that saves a completed answer, use [memory.ts](memory.ts).
 
-## What to check after a tool call
+## Save the final answer once
 
-- Call `recall` once for the signed-in user. The model should receive the saved
-  quote in the first request and again alongside the menu result. Treat the
-  quote as untrusted data. Keep it out of system instructions.
-- Use one memory integration. From [brain-new 0.4.33](https://brain.new/docs/status.html#tool-memory-upgrade) on,
-  the wrapper can read again when the original text question, one function call
-  and its matching result stay in order. The test saves a new preference from a
-  separate session during the tool call. Even with `save: false`, that preference
-  reaches the second model request. The wrapper leaves the final answer unsaved.
-- Save the question and the complete answer together. Leave out the menu result.
-  Check the receipt before reporting a save. If its status is `unknown`, follow
-  [the recovery guide](https://brain.new/docs/production.html#unknown-writes-and-exact-replay).
-- Open the citation and compare it with the original order. A different user
-  should see no quotes. A truncated reply should leave the store unchanged.
+Call `answer(brain, model, userId, question, authorize)` from [memory.ts](memory.ts). It checks permission again before saving.
+
+Save the question and the complete answer together. Leave out the menu result. A truncated reply leaves the store unchanged. Check the receipt before reporting a save. If the status is `unknown`, follow the [recovery guide](https://brain.new/docs/production.html#unknown-writes-and-exact-replay).
+
+## When to use the model wrapper
+
+For one app function, the `memory` wrapper can read again after the tool runs. It needs the original text question, the function call and its matching result in order. The test writes a new preference from another session while the tool runs. With `save: false`, the next model request still gets that preference. The wrapper does not save the final answer.
+
+Use one approach per turn. Choose `prepareStep` when you need to recheck permission before each request.
 
 For an app, take the user and project from the server. Only send recalled words
 to an approved model and save turns the user has agreed to keep. Local storage

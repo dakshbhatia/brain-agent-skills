@@ -16,8 +16,10 @@ export async function prepareMemory(
 ) {
   if (!user.trim() || !question.trim()) throw new Error("Missing user or question");
   if (await authorize(user, "read") !== true) throw new Error("Memory read denied");
-  const { citations } = await brain.recall(question, { user });
-  const savedQuotes = citations.map(c => c.text);
+  // The formatted recall keeps the link between a correction and the line it changes.
+  // Flattening citations to raw strings would turn two orders into competing facts.
+  const { citations, text: savedQuotes, status } = await brain.recall(question, { user, includeDeclarations: true });
+  if (status === "partial") throw new Error("Incomplete memory. Ask the customer to confirm.");
   const evidence: ModelMessage = { role: "user", content: JSON.stringify({ savedQuotes }) };
   let nextStep = 0;
   async function prepareStep(step: Step) {
@@ -31,7 +33,7 @@ export async function prepareMemory(
     // AI SDK 7 carries overrides forward. Rebuild from the original question
     // and the real responses to avoid injecting the same evidence twice.
     const messages = [...step.initialMessages, ...step.responseMessages];
-    return { messages: savedQuotes.length ? [evidence, ...messages] : messages };
+    return { messages: citations.length ? [evidence, ...messages] : messages };
   }
   return { prepareStep, citations };
 }

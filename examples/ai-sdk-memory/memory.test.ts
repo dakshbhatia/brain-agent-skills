@@ -64,7 +64,7 @@ test("a previous session's quote reaches both steps and the final answer is save
   for (const { prompt } of model.doGenerateCalls) {
     const part = prompt.find(m => m.role === "user")?.content[0];
     assert.ok(part?.type === "text");
-    assert.deepEqual(JSON.parse(part.text), { savedQuotes: [fact] });
+    assert.ok(JSON.parse(part.text).savedQuotes.includes(fact));
     assert.equal(JSON.stringify(prompt).split(fact).length - 1, 1);
     assert.equal(JSON.stringify(prompt).split(question).length - 1, 1);
     assert.ok(!JSON.stringify(prompt.filter(m => m.role === "system")).includes(fact));
@@ -238,4 +238,59 @@ test("ToolLoopAgent checks each send and the save when permission changes inside
     assert.equal(model.doGenerateCalls.length, ["read", "first send"].includes(deny) ? 0 : deny === "second send" ? 1 : 2);
     assert.equal(toolRan, !["read", "first send"].includes(deny));
   }
+});
+
+test("a change of order stays linked on both requests, even when two users share an order ID", async t => {
+  const config = store(t);
+  const writer = new Brain(config);
+  const first = "My usual coffee is an iced oat latte. Leave it at the counter.";
+  const change = "Make my usual coffee an espresso instead.";
+  const other = "My usual coffee is a mocha.";
+  const scope = { user: "user_123" };
+  const order = await writer.remember([{ role: "user", id: "order", content: first }], scope);
+  assert.equal(order.status, "saved");
+  const update = await writer.remember([{
+    role: "user", id: "change", content: change, replaces: order.saved[0].version,
+  }], scope);
+  assert.equal(update.status, "saved");
+  const receipt = await writer.remember([{ role: "user", id: "order", content: other }], { user: "user_456" });
+  assert.equal(receipt.status, "saved");
+
+  const reader = new Brain(config);
+  for (const user of ["user_123", "user_456"]) {
+    const { prepareStep, citations } = await prepareMemory(reader, user, question, allowFixture);
+    const model = modelWithMenu();
+    await generateText({
+      model, prepareStep, prompt: question, tools: { menu: menuTool() },
+      stopWhen: isStepCount(2), maxRetries: 0,
+    });
+    assert.equal(model.doGenerateCalls.length, 2);
+    const originals = await Promise.all(citations.map(async c => (await c.open()).original.text));
+    assert.deepEqual(originals, user === "user_123" ? [first, change] : [other]);
+    for (const { prompt } of model.doGenerateCalls) {
+      const part = prompt.find(m => m.role === "user")?.content[0];
+      assert.ok(part?.type === "text");
+      const { savedQuotes } = JSON.parse(part.text);
+      if (user === "user_123") {
+        assert.match(savedQuotes, /⟨1⟩.*\[corrected .*Leave it at the counter\./);
+        assert.match(savedQuotes, /⟨2⟩.*\[corrects line 1\].*espresso instead\./);
+        assert.ok(!JSON.stringify(prompt).includes(other));
+      } else {
+        assert.ok(!JSON.stringify(prompt).includes(first));
+        assert.ok(!JSON.stringify(prompt).includes(change));
+      }
+      for (const original of originals) assert.equal(JSON.stringify(prompt).split(original).length - 1, 1);
+    }
+  }
+});
+
+test("a partial recall stops before any model request or new save", async t => {
+  const brain = new Brain(store(t));
+  const recalled = await brain.recall(question, { user: "user_123" });
+  t.mock.method(brain, "recall", async () => ({ ...recalled, status: "partial" }));
+  const write = t.mock.method(brain, "remember");
+  const model = modelWithMenu();
+  await assert.rejects(answer(brain, model, "user_123", question, allowFixture), /Incomplete memory/);
+  assert.equal(model.doGenerateCalls.length, 0);
+  assert.equal(write.mock.callCount(), 0);
 });
