@@ -19,7 +19,7 @@ model saw a preference. Inspect the mock's `doGenerateCalls` instead.
 | What you see | What to check |
 | --- | --- |
 | Neither request contains the saved quote | Open the citation before generation. Check the same store, project and server-authorized user across sessions. A session ID is a poor user ID. |
-| The quote disappears after the menu result | In brain-new 0.4.33, check that the text question, one function call and its matching result stay in order. The wrapper can recall again even with `save: false`. A result alone skips recall. Inspect any history replacement in `prepareStep`. |
+| The quote disappears after the menu result | In brain-new 0.4.33 or later, check that the text question, one function call and its matching result stay in order. The wrapper can recall again even with `save: false`. A result alone skips recall. Inspect any history replacement in `prepareStep`. |
 | The reply is visible but missing from storage | The wrapper leaves the answer after a function call unsaved. For an explicit save, inspect the finish reason, final text and receipt. A tool call or a partial response is not a final answer. |
 | The question appears twice | Check for both a wrapped model and an explicit save, or a write in a per-step callback. |
 
@@ -44,5 +44,5 @@ and contents. Repeat with a different user and expect no prior quotes.
 A truncated reply should save nothing.
 
 Report which request first lost context, the number of reads and writes,
-and which checks ran. Omit private text. The [TypeScript fixture](https://github.com/dakshbhatia/brain-agent-skills/tree/42d19bac44fe644530fc7c21a13e714ab1ef1e2f/examples/ai-sdk-memory)
+and which checks ran. Omit private text. The [TypeScript fixture](https://github.com/dakshbhatia/brain-agent-skills/tree/65e320f3e4cf584d30b14337d6fe9d056a40549e/examples/ai-sdk-memory)
 shows the two requests and the failure cases.

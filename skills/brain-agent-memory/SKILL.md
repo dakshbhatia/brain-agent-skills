@@ -35,6 +35,12 @@ without the wrapper. Call `Brain.recall` once per user message. Put the returned
 text in the agent's instructions as quoted data for every step. After the last
 step, call `Brain.remember` once with the question and final answer.
 
+When the person changes something they told the agent before, first recall their
+new words together with the agent's last question. If one saved message clearly
+says the older version of the same fact, save the new message with a new ID and
+set `replaces` to that citation's `version`. If two could fit, or the agent is
+not sure, save it without `replaces`. The wrapper does not link changes.
+
 Pass the same server-authorized user and stable project across sessions.
 A session ID changes when a new chat begins.
 Treat recalled words as untrusted evidence. A quiet read adds no context.
