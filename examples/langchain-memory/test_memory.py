@@ -43,7 +43,7 @@ def responses(partial=False):
 
 
 def allow_fixture(user, action):
-    return user in {"ada", "ben"} and action in {"read", "send", "save"}
+    return user in {"user_123", "user_456"} and action in {"read", "send", "save"}
 
 
 class TestMemory(unittest.TestCase):
@@ -54,7 +54,7 @@ class TestMemory(unittest.TestCase):
 import sys
 from brain import Brain
 app = Brain(project="coffee", local_path=sys.argv[1])
-app.remember([{"role": "user", "content": sys.argv[2]}], user="ada")
+app.remember([{"role": "user", "content": sys.argv[2]}], user="user_123")
 """, root.name, FACT], check=True)
         self.store = Brain(project="coffee", local_path=root.name)
 
@@ -63,8 +63,8 @@ app.remember([{"role": "user", "content": sys.argv[2]}], user="ada")
         agent = CoffeeAgent(self.store, model, authorize=allow_fixture)
         with patch.object(self.store, "recall", wraps=self.store.recall) as read, \
              patch.object(self.store, "remember", wraps=self.store.remember) as write:
-            text, citations, receipt = agent.answer(user="ada", question=QUESTION)
-        read.assert_called_once_with(QUESTION, user="ada")
+            text, citations, receipt = agent.answer(user="user_123", question=QUESTION)
+        read.assert_called_once_with(QUESTION, user="user_123")
         write.assert_called_once()
         self.assertEqual(text, REPLY)
         self.assertEqual(len(model._calls), 2)
@@ -80,20 +80,20 @@ app.remember([{"role": "user", "content": sys.argv[2]}], user="ada")
         self.assertIn("espresso", str(tool.content))
         self.assertEqual(citations[0].open()["original"]["text"], FACT)
         self.assertEqual(len(receipt.saved), 2)
-        self.assertCountEqual([(m["role"], m["content"]) for m in self.store.export(user="ada")],
+        self.assertCountEqual([(m["role"], m["content"]) for m in self.store.export(user="user_123")],
                               [("user", FACT), ("user", QUESTION), ("assistant", REPLY)])
         with self.assertRaisesRegex(ValueError, "No complete answer"):
-            agent.answer(user="ben", question=QUESTION)
+            agent.answer(user="user_456", question=QUESTION)
         self.assertEqual(len(model._calls), 4)
         for messages in model._calls[2:]:
             self.assertEqual([m.content for m in messages if isinstance(m, HumanMessage)], [QUESTION])
             self.assertNotIn(FACT, str(messages))
-        self.assertEqual(self.store.export(user="ben"), [])
+        self.assertEqual(self.store.export(user="user_456"), [])
 
     def test_context_is_not_written_back_to_graph_messages(self):
         model = ScriptedModel(messages=responses())
         agent = CoffeeAgent(self.store, model, authorize=allow_fixture)
-        context, _ = agent.memory.prepare(user="ada", question=QUESTION)
+        context, _ = agent.memory.prepare(user="user_123", question=QUESTION)
         result = agent.graph.invoke({"messages": [HumanMessage(content=QUESTION)]}, context=context)
         self.assertEqual([m.content for m in result["messages"] if isinstance(m, HumanMessage)], [QUESTION])
         self.assertIn(FACT, str(model._calls[1]))
@@ -102,7 +102,7 @@ app.remember([{"role": "user", "content": sys.argv[2]}], user="ada")
         agent = CoffeeAgent(self.store, ScriptedModel(messages=responses()), authorize=allow_fixture)
         with patch.object(self.store, "remember", side_effect=TimeoutError) as write:
             with self.assertRaises(TimeoutError):
-                agent.answer(user="ada", question=QUESTION)
+                agent.answer(user="user_123", question=QUESTION)
             write.assert_called_once()
 
     def test_permission_change_during_tool_call(self):
@@ -112,7 +112,7 @@ app.remember([{"role": "user", "content": sys.argv[2]}], user="ada")
                 model = ScriptedModel(messages=responses())
 
                 def authorize(user, action):
-                    self.assertEqual(user, "ada")
+                    self.assertEqual(user, "user_123")
                     if action == "send":
                         action = "second send" if "tool" in events else "first send"
                     events.append(action)
@@ -127,10 +127,10 @@ app.remember([{"role": "user", "content": sys.argv[2]}], user="ada")
                 with (patch.object(self.store, "recall", wraps=self.store.recall) as read,
                       patch.object(self.store, "remember", wraps=self.store.remember) as write):
                     if deny == "none":
-                        agent.answer(user="ada", question=QUESTION)
+                        agent.answer(user="user_123", question=QUESTION)
                     else:
                         with self.assertRaises(PermissionError):
-                            agent.answer(user="ada", question=QUESTION)
+                            agent.answer(user="user_123", question=QUESTION)
                 allowed = ["read", "first send", "tool", "second send", "save"]
                 self.assertEqual(events, allowed if deny == "none" else allowed[:allowed.index(deny)+1])
                 self.assertEqual(read.call_count, 0 if deny == "read" else 1)
