@@ -45,4 +45,4 @@ Reopen the citation after a restart. Reuse the same graph for another user
 with a separate thread and verify the absence of the first user's quote.
 Report which view diverges and the counts, keeping private text out of logs.
 
-[Python example and tests](https://github.com/dakshbhatia/brain-agent-skills/tree/ccc885c6abbec3eb4c4b693b9ae98bb9c62bd174/examples/langchain-memory) · [LangChain middleware](https://docs.langchain.com/oss/python/langchain/middleware/custom)
+[Python example and tests](https://github.com/dakshbhatia/brain-agent-skills/tree/fd18f94a33bec0ae70282c52cdc5e0ae4ba9ad67/examples/langchain-memory) · [LangChain middleware](https://docs.langchain.com/oss/python/langchain/middleware/custom)
