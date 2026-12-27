@@ -7,7 +7,7 @@ Use [create_agent with middleware](memory.py) to carry a preference across sessi
 For a synchronous or async agent, [langchain-brain-new](https://pypi.org/project/langchain-brain-new/) checks permission before a read and before each model request. [Review the setup and limits](https://github.com/dakshbhatia/langchain-brain-new#readme). Use a fresh Python 3.12+ virtual environment.
 
 ```sh
-python -m pip install langchain-brain-new==0.1.0
+python -m pip install langchain-brain-new==0.1.1
 ```
 
 The [example](memory.py) uses this package and adds a separate save after a complete reply. A [LangGraph store](https://docs.langchain.com/oss/python/langchain/long-term-memory) works well for a setting by namespace and key. This example handles a different question. Which source message supplied the preference, and may the model still see it after the tool returns?
