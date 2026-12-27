@@ -52,5 +52,5 @@ and contents. Repeat with a different user and expect no prior quotes.
 A truncated reply should save nothing.
 
 Report which request first lost context, the number of reads and writes,
-and which checks ran. Omit private text. The [TypeScript fixture](https://github.com/dakshbhatia/brain-agent-skills/tree/fd18f94a33bec0ae70282c52cdc5e0ae4ba9ad67/examples/ai-sdk-memory)
+and which checks ran. Omit private text. The [TypeScript fixture](https://github.com/dakshbhatia/brain-agent-skills/tree/e67845a0fdb6ebdcccb80a1a9db0395457d84a4b/examples/ai-sdk-memory)
 shows the two requests and the failure cases.
