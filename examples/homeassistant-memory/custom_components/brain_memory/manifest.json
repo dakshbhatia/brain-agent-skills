@@ -1,0 +1,13 @@
+{
+  "domain": "brain_memory",
+  "name": "Brain Memory",
+  "codeowners": [],
+  "config_flow": true,
+  "dependencies": ["conversation"],
+  "documentation": "https://github.com/dakshbhatia/brain-agent-skills/tree/codex/catalog/examples/homeassistant-memory",
+  "integration_type": "service",
+  "iot_class": "calculated",
+  "requirements": [],
+  "single_config_entry": true,
+  "version": "0.1.0"
+}

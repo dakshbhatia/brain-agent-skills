@@ -1,0 +1,13 @@
+{
+  "name": "zotero-findings",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": { "test": "node --test test.mjs" },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "brain-new": "0.4.41",
+    "zod": "4.6.7"
+  }
+}
