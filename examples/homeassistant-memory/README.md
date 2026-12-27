@@ -64,7 +64,7 @@ It needs Python 3.14 on Linux, macOS or WSL, about 800 MB of disk and no running
 
 ```sh
 python3.14 -m venv venv
-venv/bin/pip install homeassistant==2026.12.3 brain-new==0.4.41 hassil home-assistant-intents gazetteer-matcher \
+venv/bin/pip install homeassistant==2026.12.3 brain-new==0.4.43 hassil home-assistant-intents gazetteer-matcher \
   -c https://raw.githubusercontent.com/home-assistant/core/2026.12.3/homeassistant/package_constraints.txt
 venv/bin/python -m unittest -v test_brain_memory
 ```
@@ -76,4 +76,4 @@ The test uses Home Assistant's own code for users, settings, conversations and t
 server is a mock, and the model says what the test tells it to say.
 
 Made by the people of Brain. The facts are stored by our package
-[brain-new](https://pypi.org/project/brain-new/), pinned to 0.4.41.
+[brain-new](https://pypi.org/project/brain-new/), pinned to 0.4.43.
