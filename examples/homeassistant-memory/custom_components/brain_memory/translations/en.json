@@ -1,0 +1,13 @@
+{
+  "config": {
+    "abort": {
+      "single_instance_allowed": "Brain Memory is already added."
+    },
+    "step": {
+      "user": {
+        "title": "Brain Memory",
+        "description": "Brain Memory keeps a short list of facts, such as \"The garage door is slow\". Check the exact fact and audience before answering yes in English. A save, correction or erasure requires that confirmation.\n\nThe facts stay in {folder} on this machine. Every agent that has Brain Memory ticked gets them in its prompt, so they also go to the company that runs that agent's model.\n\nAnyone who talks to such an agent can hear the facts of the household. The facts of one person are used only when Home Assistant knows that this person is speaking."
+      }
+    }
+  }
+}
