@@ -12,8 +12,8 @@ description: Review an OpenAI Agents SDK test for memory across sessions. Inspec
 The driver needs two words from each message. **Mill Road. Ring twice.**
 
 A scripted model could give that answer without seeing either message.
-Check whether the assertions cover the actual inputs. The reference test
-uses a fictional coffee order and a menu lookup.
+Check both model requests. Did the agent still have the new address and
+the instruction to ring twice after the route tool returned?
 
 Use this checklist for a read-only code review. The input is a Python test
 with fictional data and a scripted model. Review the assertions in the file.
@@ -21,7 +21,7 @@ Leave the application, history, logging and permissions unchanged. This review
 requires no execution, database access, personal messages or model requests.
 If the test is unavailable, report what is missing.
 
-The [reference test](https://github.com/dakshbhatia/brain-agent-skills/blob/9b8d77e4e324381998679dde153a3383466f1b8d/examples/openai-agents-memory/test_memory.py)
+The [reference test](https://github.com/dakshbhatia/brain-agent-skills/blob/9ab98fdc10da278d752bc5d620a8901d2141b151/examples/openai-agents-memory/test_memory.py)
 illustrates the checks below. Use only the test under review as evidence.
 
 ## Check the assertions
@@ -34,8 +34,10 @@ illustrates the checks below. Use only the test under review as evidence.
    `test_filter_stops_disclosure_after_a_tool_call` checks two requests when
    permission holds and one when the tool withdraws it. The filter is read-only.
 3. For the allowed case, check what the test asserts about the actual model
-   inputs, matching tool result and original source message. A scripted reply
-   alone proves none of these. Verify the second user has no match.
+   inputs, matching tool result and original message behind each citation.
+   The reference filter sends the two quotes. A separate SDK read in
+   `test_address_change_links_both_originals` checks which message corrects
+   the other. Verify that a second user sees neither quote.
 4. Where the app saves a turn, check for exactly one write on a completed
    answer and no write after denial. A timeout leaves the outcome unknown.
 
