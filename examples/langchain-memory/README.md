@@ -21,7 +21,7 @@ available through a tool call without adding them to graph history.
 For a synchronous or async agent, [langchain-brain-new](https://pypi.org/project/langchain-brain-new/) checks permission before a read and before each model request. [Review the setup and limits](https://github.com/dakshbhatia/langchain-brain-new#readme). Use a fresh Python 3.12+ virtual environment.
 
 ```sh
-python -m pip install langchain-brain-new==0.1.1
+python -m pip install langchain-brain-new==0.1.4
 ```
 
 The [example](memory.py) uses this package and adds a separate save after a complete reply. A [LangGraph store](https://docs.langchain.com/oss/python/langchain/long-term-memory) works well for a setting by namespace and key. Use Brain when you need the customer’s own words and the message they came from.
