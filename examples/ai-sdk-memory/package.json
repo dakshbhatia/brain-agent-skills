@@ -10,7 +10,7 @@
   },
   "dependencies": {
     "ai": "7.1.21",
-    "brain-new": "0.4.43"
+    "brain-new": "0.5.2"
   },
   "devDependencies": {
     "@types/node": "22.20.7",
