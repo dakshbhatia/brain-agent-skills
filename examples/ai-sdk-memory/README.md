@@ -6,13 +6,16 @@
 
 The driver needs two words from each message. **Mill Road. Ring twice.**
 
-Does your `ToolLoopAgent` still have both messages after a tool runs?
-The [step hook](prepare-memory.ts) keeps the correction with the original
-and checks permission again before each model request.
+In a new chat, you ask your `ToolLoopAgent` about the delivery.
 
-The [tests](memory.test.ts) use a coffee order. The customer changes an
-iced oat latte to an espresso. Check which order the agent sees after the
-menu lookup.
+> Where should the walnut desk go? What should the driver do at the door?
+
+The tool tells the agent it can deliver a desk. The earlier messages tell
+it where to go and what to do when it gets there.
+
+The [step hook](prepare-memory.ts) keeps both messages together and checks
+permission before each model request. The [tests](memory.test.ts) show
+what the model sees before and after the tool runs.
 
 ## Try it without a model key
 
@@ -25,13 +28,17 @@ npm test
 
 The ten tests run on `ai@7.1.21` and `brain-new@0.5.2`. A scripted model makes the requests easy to inspect. Each test uses a temporary SQLite store.
 
-[See the assertions](memory.test.ts). One test opens the original order after the writer exits. Another uses the same order ID for two customers and checks each model request for the other customer’s words. A third withdraws permission inside a tool and checks that the second request never starts.
+One test saves both messages in a separate process. After that process exits, the agent reads them once. Each model request contains one copy of each message. Both citations open, and the app saves the final answer once.
+
+Another test gives two customers the same order ID and checks that neither sees the other’s messages. A third withdraws permission inside the tool and checks that the second request never starts.
 
 ## Keep a correction with the original
 
-Save the original receipt. Pass its version as `replaces` when the customer changes their order. With `includeDeclarations: true`, `recall.text` labels which line the new order corrects. The hook sends that text as untrusted evidence. The app keeps the citations so it can open the original messages for an authorized user.
+Save the receipt for the Harbour Lane message. When the customer changes the address, pass the first message’s version as `replaces`.
 
-This example stops on a partial recall and asks the app to confirm the order. It does not infer a correction from the date. If the app just needs a single current setting, reading that field may be simpler.
+With `includeDeclarations: true`, `recall.text` marks the Mill Road message `[corrects line 1]`. The hook sends that text as untrusted evidence. The app keeps both citations so an authorized user can check the new address and the instruction to ring twice.
+
+If recall is partial, the hook stops before the first model request. Ask the customer to confirm the order. A later date alone can’t tell you which detail changed.
 
 ## Use prepareStep for read-only memory
 
@@ -59,11 +66,11 @@ The hook never calls `remember`. Keep `citations` with the authorized caller. Di
 
 Call `answer(brain, model, userId, question, authorize)` from [memory.ts](memory.ts). It checks permission again before saving.
 
-Save the question and the complete answer together. Leave out the menu result. A truncated reply leaves the store unchanged. Check the receipt before reporting a save. If the status is `unknown`, follow the [recovery guide](https://brain.new/docs/production.html#unknown-writes-and-exact-replay).
+Save the question and the complete answer together. Leave out the list of items the driver can carry. A truncated reply leaves the store unchanged. Check the receipt before reporting a save. If the status is `unknown`, follow the [recovery guide](https://brain.new/docs/production.html#unknown-writes-and-exact-replay).
 
 ## When to use the model wrapper
 
-For one app function, the `memory` wrapper can read again after the tool runs. It needs the original text question, the function call and its matching result in order. The test writes a new preference from another session while the tool runs. With `save: false`, the next model request still gets that preference. The wrapper does not save the final answer.
+For one app function, the `memory` wrapper can read again after the tool runs. It needs the original text question, the function call and its matching result in order. In the wrapper test, another session saves the change to Mill Road while the tool runs. Even with `save: false`, the second model request gets the new address. The wrapper does not save the final answer.
 
 Use one approach per turn. Choose `prepareStep` when you need to recheck permission before each request.
 

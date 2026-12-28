@@ -106,12 +106,14 @@ Use one of these hooks when the agent needs a quote during a tool call. Each hoo
 
 ## Test persistent memory after a tool call
 
-The framework tests use a coffee order, a scripted model and a local menu tool. With permission, expect two model requests and one save. Withdraw model access while the tool runs and expect one request and no save. Check the actual model inputs. A scripted reply can mention a drink that the model never saw.
+The agent calls a tool to check the delivery. Does it still know where to take the desk and what to do at the door?
+
+Inspect both requests to the scripted model. Each should include both messages. If the user withdraws permission while the tool runs, the second request should never start. The tests check the requests themselves because a scripted reply can get the address right by chance.
 
 | Framework | Run the example | Inspect |
 | --- | --- | --- |
 | [Vercel AI SDK](examples/ai-sdk-memory/) | TypeScript · `ToolLoopAgent` | [Both model requests and the final save](examples/ai-sdk-memory/memory.test.ts) |
-| [OpenAI Agents SDK](examples/openai-agents-memory/) | Python · `Runner.run` | [The function result and the original quote](examples/openai-agents-memory/test_memory.py) |
+| [OpenAI Agents SDK](examples/openai-agents-memory/) | Python · `Runner.run` | [The route check and both original messages](examples/openai-agents-memory/test_memory.py) |
 | [LangChain](examples/langchain-memory/) | Python · `create_agent` | [Per-user context and graph history](examples/langchain-memory/test_memory.py) |
 
 ## Choose a coding agent skill
@@ -138,7 +140,7 @@ npx skills@1.12.2 add dakshbhatia/brain-agent-skills --skill ai-sdk-memory
 npx skills@1.12.2 add dakshbhatia/brain-agent-skills --skill langchain-memory
 ```
 
-In the examples pinned to `brain-new` 0.4.43, a follow-up that includes the original text question, one app function call and its matching result can send fresh memory to the model even with saving off. For Claude, Brain can reuse a verified memory page while tools run. The wrapper leaves the result alone and does not save the final answer. To keep that answer, [call recall and remember directly](https://brain.new/docs/sdk.html#any-other-model-call). [Check which calls skip memory](https://brain.new/docs/sdk.html#no-memory).
+When you use the Brain model wrapper, a follow-up that includes the original text question, one app function call and its matching result can send fresh memory to the model even with saving off. For Claude, Brain can reuse a verified memory page while tools run. The wrapper leaves the result alone and does not save the final answer. To keep that answer, [call recall and remember directly](https://brain.new/docs/sdk.html#any-other-model-call). [Check which calls skip memory](https://brain.new/docs/sdk.html#no-memory).
 
 ## Check a correction after a restart
 
@@ -174,7 +176,9 @@ in TypeScript and leave `profile` and `include_declarations` (`includeDeclaratio
 sh examples/python-to-node.sh
 ```
 
-The script installs `brain-new` from PyPI and npm in a temporary directory. Python saves a fictional message. A fresh Node process opens its citation, corrects the message and checks that a second user sees nothing. Python reopens the correction. Node erases both versions. The test uses no API key or model.
+Python saves the desk order. Node opens it, links the new address and checks that another customer sees nothing. Python opens both messages. Node erases them. A separate project checks what happens when the customer edits the order in place.
+
+The script installs `brain-new` from PyPI and npm in a temporary directory. You need no model or API key.
 
 ## More examples
 

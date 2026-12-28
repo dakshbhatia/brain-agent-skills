@@ -1,2 +1,2 @@
-brain-new==0.4.43
+brain-new==0.5.2
 openai-agents==0.30.0
