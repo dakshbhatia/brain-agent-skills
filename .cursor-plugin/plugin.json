@@ -1,6 +1,6 @@
 {
   "name": "brain-agent-skills",
-  "version": "1.4.1",
+  "version": "1.4.2",
   "description": "Give a Python or TypeScript agent memory across chats. Recall what a user said and open the original message.",
   "author": {
     "name": "dakshbhatia",
