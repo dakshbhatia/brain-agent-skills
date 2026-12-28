@@ -5,6 +5,17 @@ description: Add or debug memory across chats in Python LangChain create_agent w
 
 # Check what a LangChain agent remembers after a tool call
 
+> Deliver the walnut desk to Harbour Lane. Ring twice.
+>
+> Mill Road instead.
+
+The driver needs two words from each message. **Mill Road. Ring twice.**
+
+A LangChain agent can lose a detail between calling a tool and reading its
+result. Check which quotes reach the model at both steps. Brain’s middleware
+passes the words along. To see which message corrects the other, use the
+[direct SDK example](https://github.com/dakshbhatia/brain-agent-skills#local-long-term-memory-without-a-model-key).
+
 Use this for synchronous LangChain 1.x agents when the app uses Brain or
 the user has chosen it. Check the installed packages and preserve the app's
 existing memory provider unless asked to change it.
