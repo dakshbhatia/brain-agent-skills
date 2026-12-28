@@ -1,7 +1,16 @@
 # Find a saved Zotero note and its PDF page in a new chat
 
-Save a finding while reading a paper. When you return, Brain can find the note
-with its Zotero library, item key and PDF page. You can also keep open questions,
+> Deliver the walnut desk to Harbour Lane. Ring twice.
+>
+> Mill Road instead.
+
+The driver needs two words from each message. **Mill Road. Ring twice.**
+
+You can check each part of that answer against the message it came from.
+For a research finding, you’ll want to open the page.
+
+Save a note while reading a paper. In a new chat, Brain can find it with its
+Zotero library, item key and PDF page. You can also keep open questions,
 correct a finding or erase it.
 
 The local server shares findings between Claude Code and Codex in LLM-for-Zotero.

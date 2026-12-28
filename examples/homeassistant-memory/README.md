@@ -1,8 +1,16 @@
 # Memory for Home Assistant conversations
 
-Tell Home Assistant that the garage door is slow. After you confirm, Brain saves
-that detail so you can ask about the door in a new conversation. You can correct
-it or ask the agent to forget it.
+> Deliver the walnut desk to Harbour Lane. Ring twice.
+>
+> Mill Road instead.
+
+The driver needs two words from each message. **Mill Road. Ring twice.**
+
+“Ring twice” is for one delivery. What should your home remember for everyone?
+
+Try a detail about the garage door. Tell Home Assistant it’s slow. Once you
+confirm, Brain saves the fact so you can ask about the door in a new
+conversation, correct the detail or ask the agent to forget it.
 
 This example supports English conversations with an agent that uses Home Assistant’s LLM API.
 Use Home Assistant 2026.12.3 with internet access during installation. The test uses a scripted model.

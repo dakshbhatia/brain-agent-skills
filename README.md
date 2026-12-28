@@ -1,54 +1,54 @@
 # Memory for AI agents in Python and TypeScript
 
-Brain lets your agent recall a message from a previous chat and show the user where it came from.
+> Deliver the walnut desk to Harbour Lane. Ring twice.
+>
+> Mill Road instead.
 
-> Is my usual coffee on the menu?
+The driver needs two words from each message. **Mill Road. Ring twice.**
 
-The menu can tell you what’s available. Only the customer can tell you what “my usual” means.
-In the [local example](#local-long-term-memory-without-a-model-key), they already did.
+When your app links the change to the original order, Brain can bring both messages
+back in the next chat. The second is marked as a correction. The first still tells
+your agent what to do at the door.
 
-> My usual coffee is an iced oat latte.
-
-The examples check both requests. The order appears once before the menu lookup
-and once after. If the customer withdraws permission during the lookup, the
-second request never starts.
+Each citation opens the customer’s original message.
 
 [Try Vercel AI SDK 7](examples/ai-sdk-memory/) · [OpenAI Agents SDK](examples/openai-agents-memory/) · [LangChain](examples/langchain-memory/)
 
 ## Local long-term memory without a model key
 
-Run one block in an empty directory. It installs `brain-new`, saves the order in SQLite under
-`./memory` and opens the citation. No account, model or API key is needed.
+Pick a language and run one block in an empty directory on macOS or Linux.
+On Windows, run the app and the store inside WSL 2. You need no account, model or API key.
+This example keeps the messages on your computer.
 
-For your own app, start with the [coding agent guide](skills/brain-agent-memory/SKILL.md).
-Installing a skill gives your coding agent instructions. It grants no access to your chats.
-In Python, install [brain-new](https://pypi.org/project/brain-new/) and import `brain`.
-The package named `brain` on PyPI is unrelated.
-
-**Upgrading a wrapped model client?** Check your users’ permission first. Since 0.5.0,
-the default wrapper can send your model provider the user’s saved messages and your
-assistant’s replies in this project, even on the first supported call.
-The examples below use `remember` and `recall` directly and make no model calls.
-
-New direct installs in an interactive terminal share [usage counts](https://brain.new/telemetry)
-by default at setup or the first save to a new local store. Brain prints a one-time notice and
-excludes message text. To opt out, run `export BRAIN_TELEMETRY_DISABLED=1` first.
-
-**[TypeScript or JavaScript](https://www.npmjs.com/package/brain-new)** · Node.js 22+ on macOS or Linux with `python3` 3.9+ on your `PATH` and SQLite FTS5
+**[TypeScript or JavaScript](https://www.npmjs.com/package/brain-new)** · Node.js 22+ with `python3` 3.9+ on your `PATH` and SQLite FTS5
 
 ```bash
 npm install brain-new &&
 node --input-type=module <<'EOF'
 import { Brain } from "brain-new";
 
-const app = new Brain({ project: "coffee", localPath: "memory" });
-await app.remember([{ role: "user", content: "My usual coffee is an iced oat latte." }], { user: "user_123" });
-const { citations } = await app.recall("What’s my usual coffee order?", { user: "user_123" });
-console.log((await citations[0].open()).original.text);
+const app = new Brain({ project: "delivery", localPath: "memory", private: true });
+const user = "user_123";
+const order = await app.remember([
+  { role: "user", content: "Deliver the walnut desk to Harbour Lane. Ring twice." }
+], { user });
+if (order.status !== "saved") throw new Error(order.status);
+
+const change = await app.remember([
+  { role: "user", content: "Mill Road instead.", replaces: order.saved[0].version }
+], { user });
+if (change.status !== "saved") throw new Error(change.status);
+
+const result = await app.recall(
+  "Where should the walnut desk go? What should the driver do at the door?",
+  { user, includeDeclarations: true }
+);
+for (const source of result.citations) console.log((await source.open()).original.text);
 EOF
 ```
 
-**Python 3.12+** on macOS or Linux with SQLite FTS5
+**Python 3.12+** with SQLite FTS5. Install [brain-new](https://pypi.org/project/brain-new/) and import `brain`.
+The package named `brain` on PyPI is unrelated.
 
 ```bash
 python3 -m venv .venv && . .venv/bin/activate &&
@@ -56,16 +56,43 @@ python -m pip install brain-new &&
 python - <<'PY'
 from brain import Brain
 
-app = Brain(project="coffee", local_path="memory")
-app.remember([{"role": "user", "content": "My usual coffee is an iced oat latte."}], user="user_123")
-print(app.recall("What’s my usual coffee order?", user="user_123").citations[0].open()["original"]["text"])
+with Brain(project="delivery", local_path="memory", private=True) as app:
+    order, = app.remember([{
+        "role": "user", "content": "Deliver the walnut desk to Harbour Lane. Ring twice."
+    }], user="user_123").saved
+    change, = app.remember([{
+        "role": "user", "content": "Mill Road instead.", "replaces": order.version
+    }], user="user_123").saved
+
+    result = app.recall(
+        "Where should the walnut desk go? What should the driver do at the door?",
+        user="user_123", include_declarations=True
+    )
+    for source in result.citations:
+        print(source.open()["original"]["text"])
 PY
 ```
 
-Both print the customer’s exact words, `My usual coffee is an iced oat latte.`
+Both programs save the order and the change in SQLite under `./memory`.
+They open the two citations and print the customer’s exact words.
+
+```text
+Deliver the walnut desk to Harbour Lane. Ring twice.
+Mill Road instead.
+```
+
+How does the agent know which address to use? Your app links the new message to
+the first with `replaces`. With `includeDeclarations: true` in TypeScript or
+`include_declarations=True` in Python, `result.text` marks the second message
+`[corrects line 1]`. Without the link, a search for the desk can return Harbour Lane alone.
 
 [Use the same store from a fresh process](#test-local-memory-across-sessions-with-python-and-nodejs)
 or [add Brain to an existing app](https://brain.new/docs/agent.md).
+
+The examples use private mode. On a new direct install in an interactive terminal,
+setup or the first ordinary save to a new local store shares [usage counts](https://brain.new/telemetry)
+by default after a one-time notice. Counts exclude message text.
+To opt out, run `export BRAIN_TELEMETRY_DISABLED=1` before setup or saving.
 
 ## Add read-only agent memory across sessions
 
@@ -79,7 +106,7 @@ Use one of these hooks when the agent needs a quote during a tool call. Each hoo
 
 ## Test persistent memory after a tool call
 
-Use a scripted model and a local menu tool. With permission, expect two model requests and one save. Withdraw model access while the tool runs and expect one request and no save. Check the actual model inputs. A scripted reply can mention a drink that the model never saw.
+The framework tests use a coffee order, a scripted model and a local menu tool. With permission, expect two model requests and one save. Withdraw model access while the tool runs and expect one request and no save. Check the actual model inputs. A scripted reply can mention a drink that the model never saw.
 
 | Framework | Run the example | Inspect |
 | --- | --- | --- |
@@ -130,6 +157,14 @@ Inspect `ok`, `results.exactSource` and `results.isolated`. The check uses a tem
 ```shell
 npx skills@1.12.2 add dakshbhatia/brain-agent-skills --skill brain-agent-memory
 ```
+
+### Wrap an existing model client
+
+With the user’s permission, Brain can send their messages and your agent’s replies to your model provider.
+Check that permission before upgrading. Since 0.5.0, the default wrapper can send
+both sides of a saved conversation in this project on the first supported call.
+For matching user messages alone, set `speaker="human"` in Python or `speaker: "human"`
+in TypeScript and leave `profile` and `include_declarations` (`includeDeclarations` in TypeScript) off.
 
 ### Test local memory across sessions with Python and Node.js
 

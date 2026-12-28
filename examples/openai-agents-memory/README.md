@@ -1,11 +1,18 @@
 # Persistent memory for the OpenAI Agents SDK in Python
 
-A new session starts with “Is my usual coffee on the menu?” The order is in an
-earlier conversation. Your agent needs it again after the menu tool returns.
+> Deliver the walnut desk to Harbour Lane. Ring twice.
+>
+> Mill Road instead.
 
-The [Runner example](memory.py) uses Brain to retrieve the order and open the
-customer’s original message. The [tests](test_memory.py) show both requests and
-what happens if the customer withdraws permission while the tool runs.
+The driver needs two words from each message. **Mill Road. Ring twice.**
+
+The address and the doorbell instruction came from an earlier conversation.
+How does an agent get a detail like that in a new session?
+
+The [Runner example](memory.py) follows a coffee order across sessions.
+[Inspect both requests](test_memory.py) to see the quote before and after
+the menu lookup, open the original message and see what happens if the
+customer withdraws permission while the tool runs.
 
 ## SQLiteSession and memory across conversations
 

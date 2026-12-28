@@ -5,6 +5,16 @@ description: Review an OpenAI Agents SDK test for memory across sessions. Inspec
 
 # Review an OpenAI Agents SDK memory test
 
+> Deliver the walnut desk to Harbour Lane. Ring twice.
+>
+> Mill Road instead.
+
+The driver needs two words from each message. **Mill Road. Ring twice.**
+
+A scripted model could give that answer without seeing either message.
+Check whether the assertions cover the actual inputs. The reference test
+uses a fictional coffee order and a menu lookup.
+
 Use this checklist for a read-only code review. The input is a Python test
 with fictional data and a scripted model. Review the assertions in the file.
 Leave the application, history, logging and permissions unchanged. This review

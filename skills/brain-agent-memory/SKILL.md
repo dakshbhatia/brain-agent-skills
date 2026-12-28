@@ -5,9 +5,22 @@ description: Add or debug memory across chats in a Python or TypeScript app with
 
 # Add memory across chats with Brain
 
-A returning user should be able to start a new chat and pick up an earlier
-decision. Verify it by opening the original message after a restart. The
-same question from another user must reveal nothing about that decision.
+> Deliver the walnut desk to Harbour Lane. Ring twice.
+>
+> Mill Road instead.
+
+The driver needs two words from each message. **Mill Road. Ring twice.**
+
+When your app links the change to the original order, Brain can bring both messages
+back in the next chat. The second is marked as a correction. The first still tells
+your agent what to do at the door.
+
+Each citation opens the customer’s original message.
+
+Save the change with `replaces` set to the original version. For this check,
+recall with `include_declarations=True` in Python or `includeDeclarations: true`
+in TypeScript and inspect `result.text` for `[corrects line 1]`. After a restart,
+open both citations. Another user asking the same question must see neither message.
 
 Start where the backend knows the signed-in user and calls the model. Keep the
 existing client and response format. For personal chat history, use the

@@ -1,11 +1,18 @@
 # Long-term memory for LangChain agents in Python
 
-A customer opens a new chat and asks, “Is my usual coffee on the menu?”
-Brain finds the message where they ordered an iced oat latte.
+> Deliver the walnut desk to Harbour Lane. Ring twice.
+>
+> Mill Road instead.
 
-The [LangChain example](memory.py) gives `create_agent` that message before
-and after the menu lookup. The quote stays out of graph history. Your app can
-[check both requests](test_memory.py) and open the original message.
+The driver needs two words from each message. **Mill Road. Ring twice.**
+
+Which words reach your LangChain agent after a tool call?
+The [Python example](memory.py) follows a coffee order through `create_agent`.
+[Inspect both requests](test_memory.py) to see the quote before and after the menu
+lookup, then open the original message. The quote stays out of graph history.
+
+The middleware passes along saved quotes. For a correction like the address
+change, [read the correction mark with the Brain SDK](../../README.md#local-long-term-memory-without-a-model-key).
 
 ## Install the read-only middleware
 

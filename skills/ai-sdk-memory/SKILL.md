@@ -5,6 +5,16 @@ description: Debug memory across tool calls in a Vercel AI SDK 7 ToolLoopAgent w
 
 # Check agent memory after a tool call
 
+> Deliver the walnut desk to Harbour Lane. Ring twice.
+>
+> Mill Road instead.
+
+The driver needs two words from each message. **Mill Road. Ring twice.**
+
+What if a tool checks the route and the next request loses the instruction
+to ring twice? Inspect both requests. The test below uses a coffee order
+and a menu lookup so you can see which words reach the model at each step.
+
 Work on the app's TypeScript test path. Check the installed versions of `ai`
 and `brain-new` and how the app supplies the model. Keep the existing memory
 provider. If the app uses another provider, skip these Brain-specific steps.
