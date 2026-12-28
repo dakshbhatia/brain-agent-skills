@@ -1,6 +1,11 @@
 # Persistent memory for the OpenAI Agents SDK in Python
 
-Use this [Runner example](memory.py) when a returning user expects a preference from a previous conversation to survive a tool call. [Read the tests](test_memory.py) to see exactly what reaches the model and which messages are saved.
+A new session starts with “Is my usual coffee on the menu?” The order is in an
+earlier conversation. Your agent needs it again after the menu tool returns.
+
+The [Runner example](memory.py) uses Brain to retrieve the order and open the
+customer’s original message. The [tests](test_memory.py) show both requests and
+what happens if the customer withdraws permission while the tool runs.
 
 ## SQLiteSession and memory across conversations
 

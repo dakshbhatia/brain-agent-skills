@@ -1,7 +1,7 @@
 {
   "name": "brain-agent-skills",
   "version": "1.4.1",
-  "description": "Add persistent memory to a Python or TypeScript app. Open the exact message behind a citation.",
+  "description": "Give a Python or TypeScript agent memory across chats. Recall what a user said and open the original message.",
   "author": {
     "name": "dakshbhatia",
     "url": "https://github.com/dakshbhatia"

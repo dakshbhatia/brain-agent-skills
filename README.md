@@ -1,33 +1,40 @@
-# Agent memory across sessions in TypeScript and Python
+# Memory for AI agents in Python and TypeScript
 
-Your customer asks for “the usual” in a new chat. Brain can find the order in a previous conversation and open the message the customer wrote.
+Brain lets your agent recall a message from a previous chat and show the user where it came from.
 
-[Try it with Vercel AI SDK 7](examples/ai-sdk-memory/). The local example checks the order before and after a tool call, including what happens when the customer changes it.
+> Is my usual coffee on the menu?
 
-Install `brain-new` from [npm](https://www.npmjs.com/package/brain-new) or [PyPI](https://pypi.org/project/brain-new/).
-In Python, import `brain`. The PyPI package named `brain` is unrelated.
-For a coding agent, start with the [app memory skill](skills/brain-agent-memory/SKILL.md)
-or the [framework examples](#add-read-only-agent-memory-across-sessions).
+The menu can tell you what’s available. Only the customer can tell you what “my usual” means.
+In the [local example](#local-long-term-memory-without-a-model-key), they already did.
 
-**Getting an error?** [Look up the SDK message](https://brain.new/docs/errors.html#sdk-messages),
-[see why recall found nothing](https://brain.new/docs/errors.html#empty-recall) or
-[open a public issue](https://github.com/dakshbhatia/brain-agent-skills/issues/new).
-Include the SDK version, the call and the error code. Leave out keys and private messages.
+> My usual coffee is an iced oat latte.
+
+The examples check both requests. The order appears once before the menu lookup
+and once after. If the customer withdraws permission during the lookup, the
+second request never starts.
+
+[Try Vercel AI SDK 7](examples/ai-sdk-memory/) · [OpenAI Agents SDK](examples/openai-agents-memory/) · [LangChain](examples/langchain-memory/)
 
 ## Local long-term memory without a model key
 
-If a chatbot forgets a preference between sessions, save the user’s words and recall them
-when the user returns. To check the provenance of a quote, open its citation and read the
-source message. Keep a simple setting such as a language code in the app’s existing store.
+Run one block in an empty directory. It installs `brain-new`, saves the order in SQLite under
+`./memory` and opens the citation. No account, model or API key is needed.
 
-Run one block in an empty directory. It saves a fictional order in a local SQLite store at `./memory`
-and prints the original message. You need no API key, account, model or server.
+For your own app, start with the [coding agent guide](skills/brain-agent-memory/SKILL.md).
+Installing a skill gives your coding agent instructions. It grants no access to your chats.
+In Python, install [brain-new](https://pypi.org/project/brain-new/) and import `brain`.
+The package named `brain` on PyPI is unrelated.
+
+**Upgrading a wrapped model client?** Check your users’ permission first. Since 0.5.0,
+the default wrapper can send your model provider the user’s saved messages and your
+assistant’s replies in this project, even on the first supported call.
+The examples below use `remember` and `recall` directly and make no model calls.
 
 New direct installs in an interactive terminal share [usage counts](https://brain.new/telemetry)
 by default at setup or the first save to a new local store. Brain prints a one-time notice and
 excludes message text. To opt out, run `export BRAIN_TELEMETRY_DISABLED=1` first.
 
-**TypeScript or JavaScript** · Node.js 22+ on macOS or Linux with `python3` 3.9+ on your `PATH` and SQLite FTS5
+**[TypeScript or JavaScript](https://www.npmjs.com/package/brain-new)** · Node.js 22+ on macOS or Linux with `python3` 3.9+ on your `PATH` and SQLite FTS5
 
 ```bash
 npm install brain-new &&
@@ -55,15 +62,14 @@ print(app.recall("What’s my usual coffee order?", user="user_123").citations[0
 PY
 ```
 
-Both examples print `My usual coffee is an iced oat latte.`
+Both print the customer’s exact words, `My usual coffee is an iced oat latte.`
 
-To add memory to an app that already calls a model, give your coding agent
-[the app guide](https://brain.new/docs/agent.md). To check that a saved message survives a restart,
-[run the Python-to-Node example](#test-local-memory-across-sessions-with-python-and-nodejs).
+[Use the same store from a fresh process](#test-local-memory-across-sessions-with-python-and-nodejs)
+or [add Brain to an existing app](https://brain.new/docs/agent.md).
 
 ## Add read-only agent memory across sessions
 
-These hooks check permission before recall and each model request. Your app decides whether to save a completed turn.
+Use one of these hooks when the agent needs a quote during a tool call. Each hook checks permission before reading and again before every model request. Your app decides whether to save the completed turn.
 
 | Framework | Integration | Use it when |
 | --- | --- | --- |
@@ -80,6 +86,8 @@ Use a scripted model and a local menu tool. With permission, expect two model re
 | [Vercel AI SDK](examples/ai-sdk-memory/) | TypeScript · `ToolLoopAgent` | [Both model requests and the final save](examples/ai-sdk-memory/memory.test.ts) |
 | [OpenAI Agents SDK](examples/openai-agents-memory/) | Python · `Runner.run` | [The function result and the original quote](examples/openai-agents-memory/test_memory.py) |
 | [LangChain](examples/langchain-memory/) | Python · `create_agent` | [Per-user context and graph history](examples/langchain-memory/test_memory.py) |
+
+## Choose a coding agent skill
 
 Review the instructions and audit for the skill you need. In [skills 1.12.2](https://github.com/vercel-labs/skills/blob/248fea646fa7fdc2ebee05b7c083550047bc884b/src/commands/add/add.ts#L579-L609), a Critical rating on any selected skill can stop an unattended install of the entire catalog.
 
@@ -103,7 +111,7 @@ npx skills@1.12.2 add dakshbhatia/brain-agent-skills --skill ai-sdk-memory
 npx skills@1.12.2 add dakshbhatia/brain-agent-skills --skill langchain-memory
 ```
 
-With `brain-new` 0.4.43, a follow-up that includes the original text question, one app function call and its matching result can send fresh memory to the model even with saving off. For Claude, Brain can reuse a verified memory page while tools run. The wrapper leaves the result alone and does not save the final answer. To keep that answer, [call recall and remember directly](https://brain.new/docs/sdk.html#any-other-model-call). [Check which calls skip memory](https://brain.new/docs/sdk.html#no-memory).
+In the examples pinned to `brain-new` 0.4.43, a follow-up that includes the original text question, one app function call and its matching result can send fresh memory to the model even with saving off. For Claude, Brain can reuse a verified memory page while tools run. The wrapper leaves the result alone and does not save the final answer. To keep that answer, [call recall and remember directly](https://brain.new/docs/sdk.html#any-other-model-call). [Check which calls skip memory](https://brain.new/docs/sdk.html#no-memory).
 
 ## Check a correction after a restart
 
@@ -133,10 +141,24 @@ sh examples/python-to-node.sh
 
 The script installs `brain-new` from PyPI and npm in a temporary directory. Python saves a fictional message. A fresh Node process opens its citation, corrects the message and checks that a second user sees nothing. Python reopens the correction. Node erases both versions. The test uses no API key or model.
 
+## More examples
+
+[Home Assistant](examples/homeassistant-memory/) can remember a household detail you confirm.
+[LLM-for-Zotero](examples/zotero-findings/) can find a research note and the PDF page it came from.
+
 ## What can a skill read?
 
 A skill adds instructions for the coding agent. The framework examples run separately. Installing a skill starts no service and connects no account. It grants no access to prior conversations. Use a mock or approved fictional data for integration tests.
 
 If you separately connect an authorized Brain tool, a question and the authorized user and project identifiers may reach that tool. Recalled text and citations returned to the assistant can include personal information. A separately enabled save can retain messages you ask to remember. Local storage stays on the configured device. Hosted storage at `api.brain.new` retains saved messages under the configured retention and erasure policy. Render hosts the service. With AI enabled, Google Vertex AI can process text. Check authorization before sharing data with an app or model.
 
-See [data handling and erasure](https://brain.new/docs/data-and-security.html), [local usage reporting](https://brain.new/docs/telemetry.html) and [setup by host](https://brain.new/docs/agents.html). For support, [open an issue](https://github.com/dakshbhatia/brain-agent-skills/issues) without keys or private messages.
+See [data handling and erasure](https://brain.new/docs/data-and-security.html),
+[local usage reporting](https://brain.new/docs/telemetry.html) and
+[setup by host](https://brain.new/docs/agents.html).
+
+## Troubleshooting
+
+**Getting an error?** [Look up the SDK message](https://brain.new/docs/errors.html#sdk-messages),
+[see why recall found nothing](https://brain.new/docs/errors.html#empty-recall) or
+[open a public issue](https://github.com/dakshbhatia/brain-agent-skills/issues/new).
+Include the SDK version, the call and the error code. Leave out keys and private messages.

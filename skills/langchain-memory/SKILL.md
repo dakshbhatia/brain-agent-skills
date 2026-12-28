@@ -1,9 +1,9 @@
 ---
 name: langchain-memory
-description: Add or debug persistent per-user memory in Python LangChain create_agent with brain-new. Use for middleware that loses context on a tool step, duplicates recalled messages in graph state, or mixes users across threads.
+description: Add or debug memory across chats in Python LangChain create_agent with brain-new. Check for missing quotes after tools, duplicate messages or another user’s history.
 ---
 
-# Check LangChain memory at the model boundary
+# Check what a LangChain agent remembers after a tool call
 
 Use this for synchronous LangChain 1.x agents when the app uses Brain or
 the user has chosen it. Check the installed packages and preserve the app's

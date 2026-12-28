@@ -1,14 +1,14 @@
-# Findings that outlive a chat, for LLM-for-Zotero
+# Find a saved Zotero note and its PDF page in a new chat
 
-Tell the agent "save this finding" and a later chat finds it again, with its Zotero library, item key and PDF page.
-You can save a finding, a correction or an open question, correct it later, and have it erased.
+Save a finding while reading a paper. When you return, Brain can find the note
+with its Zotero library, item key and PDF page. You can also keep open questions,
+correct a finding or erase it.
 
-It is a small tool server on your own computer. It works in the plugin's Claude Code mode and Codex mode, and both
-share the same findings. It does not work in the built-in Agent mode or in Antigravity mode: they do not load the tool
-servers from your own settings.
+The local server shares findings between Claude Code and Codex in LLM-for-Zotero.
+The built-in Agent and Antigravity modes don’t load servers from your settings.
 
-You need macOS or Linux (it does not run on Windows), Node.js 22 or newer, `python3` 3.9 or newer, and the plugin
-with Claude Code or Codex already working.
+Use macOS or Linux with Node.js 22+, `python3` 3.9+ and the plugin already working
+with Claude Code or Codex. Windows is unsupported.
 
 ## Before you connect a library
 

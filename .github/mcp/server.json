@@ -2,7 +2,7 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.dakshbhatia/brain-local-memory",
   "title": "Brain Local Memory",
-  "description": "Brain is memory for AI agents and apps: every line it recalls opens the exact words it came from.",
+  "description": "Local memory for Claude Code and Gemini CLI. Recall past chats and open the exact message.",
   "websiteUrl": "https://brain.new/install.md",
   "version": "0.2.29",
   "packages": [
@@ -16,7 +16,7 @@
         {
           "type": "named",
           "name": "--agent",
-          "description": "Choose the actual host that will run this server.",
+          "description": "Choose Claude Code or Gemini CLI to run this server.",
           "choices": ["claude-code", "gemini"],
           "isRequired": true
         },
