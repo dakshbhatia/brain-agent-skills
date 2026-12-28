@@ -21,7 +21,7 @@ Leave the application, history, logging and permissions unchanged. This review
 requires no execution, database access, personal messages or model requests.
 If the test is unavailable, report what is missing.
 
-The [reference test](https://github.com/dakshbhatia/brain-agent-skills/blob/9ab98fdc10da278d752bc5d620a8901d2141b151/examples/openai-agents-memory/test_memory.py)
+The [reference test](https://github.com/dakshbhatia/brain-agent-skills/blob/5195e64dd6c507f16e6363e6cce0100044e02ff6/examples/openai-agents-memory/test_memory.py)
 illustrates the checks below. Use only the test under review as evidence.
 
 ## Check the assertions
