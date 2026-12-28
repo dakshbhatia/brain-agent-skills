@@ -1,6 +1,6 @@
 ---
 name: openai-agents-sdk-memory
-description: Review a Python OpenAI Agents SDK test for persistent memory across sessions. Check Runner.run model requests, permission changes during a tool call, source messages and user isolation from fictional test code.
+description: Review an OpenAI Agents SDK test for memory across sessions. Inspect Python assertions about Runner.run inputs, citations, consent during tool calls and user isolation. Read fictional test code only.
 ---
 
 # Review an OpenAI Agents SDK memory test

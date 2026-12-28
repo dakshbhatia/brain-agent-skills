@@ -1,8 +1,11 @@
 # Persistent memory for Vercel AI SDK 7
 
-A customer orders an iced oat latte, then changes it to an espresso. A new chat needs the correction, even after a tool runs. If you send both messages as plain strings, the model sees two orders.
+The customer ordered an iced oat latte. Then they changed it to an espresso.
+Which drink does your `ToolLoopAgent` see after it checks the menu?
 
-[The example](prepare-memory.ts) keeps the link between the messages. It gives `ToolLoopAgent` the same evidence before and after a menu lookup, and checks permission before each request.
+Brain can give the agent both messages and mark the correction. The
+[step hook](prepare-memory.ts) keeps that link through the menu lookup.
+It checks permission again before the next request, even if the first one succeeded.
 
 ## Try it without a model key
 

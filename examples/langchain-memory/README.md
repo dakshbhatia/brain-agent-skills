@@ -1,6 +1,11 @@
-# Local long-term memory for LangChain create_agent in Python
+# Long-term memory for LangChain agents in Python
 
-Use [create_agent with middleware](memory.py) to carry a preference across sessions and a tool call. [Inspect the tests](test_memory.py) to see the model inputs, graph messages and saved turn separately.
+A customer opens a new chat and asks, “Is my usual coffee on the menu?”
+Brain finds the message where they ordered an iced oat latte.
+
+The [LangChain example](memory.py) gives `create_agent` that message before
+and after the menu lookup. The quote stays out of graph history. Your app can
+[check both requests](test_memory.py) and open the original message.
 
 ## Install the read-only middleware
 
@@ -10,7 +15,7 @@ For a synchronous or async agent, [langchain-brain-new](https://pypi.org/project
 python -m pip install langchain-brain-new==0.1.1
 ```
 
-The [example](memory.py) uses this package and adds a separate save after a complete reply. A [LangGraph store](https://docs.langchain.com/oss/python/langchain/long-term-memory) works well for a setting by namespace and key. This example handles a different question. Which source message supplied the preference, and may the model still see it after the tool returns?
+The [example](memory.py) uses this package and adds a separate save after a complete reply. A [LangGraph store](https://docs.langchain.com/oss/python/langchain/long-term-memory) works well for a setting by namespace and key. Use Brain when you need the customer’s own words and the message they came from.
 
 ## Run locally
 

@@ -1,6 +1,6 @@
 ---
 name: ai-sdk-memory
-description: Debug persistent memory in a Vercel AI SDK 7 ToolLoopAgent that uses brain-new. Use when a tool call loses a saved preference, the final answer is missing, or a turn is saved twice.
+description: Debug memory across tool calls in a Vercel AI SDK 7 ToolLoopAgent with brain-new. Find a missing quote, a lost final answer or a duplicate save.
 ---
 
 # Check agent memory after a tool call

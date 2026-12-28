@@ -1,8 +1,10 @@
-# Brain Memory for Home Assistant
+# Memory for Home Assistant conversations
 
-A conversation agent that supports Home Assistant’s LLM API can look up a household fact in a later
-conversation. It can also ask to save, correct or erase a fact. This example is for English conversations.
+Tell Home Assistant that the garage door is slow. After you confirm, Brain saves
+that detail so you can ask about the door in a new conversation. You can correct
+it or ask the agent to forget it.
 
+This example supports English conversations with an agent that uses Home Assistant’s LLM API.
 Use Home Assistant 2026.12.3 with internet access during installation. The test uses a scripted model.
 It does not run a real home, voice speaker or DeepSeek model.
 

@@ -2,7 +2,7 @@
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "brain-agent-skills",
   "version": "1.4.1",
-  "description": "Add persistent memory to a Python or TypeScript app. Open the exact message behind a citation.",
+  "description": "Give a Python or TypeScript agent memory across chats. Recall what a user said and open the original message.",
   "author": {
     "name": "Brain",
     "url": "https://brain.new/"
@@ -13,8 +13,8 @@
     "com.openai": {
       "interface": {
         "displayName": "Brain memory",
-        "shortDescription": "Add memory to an app",
-        "longDescription": "Add persistent memory to a Python or TypeScript app. Open the exact message behind a citation. Use Brain only when the user asks to integrate it. Installing these instructions grants no access and starts no background work.",
+        "shortDescription": "Add memory across chats",
+        "longDescription": "Give a Python or TypeScript agent memory across chats. Recall what a user said and open the original message. Use Brain only when the user asks to integrate it. Installing these instructions grants no access and starts no background work.",
         "developerName": "Brain",
         "category": "Developer Tools",
         "websiteURL": "https://brain.new/",

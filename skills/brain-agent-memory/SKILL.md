@@ -1,9 +1,13 @@
 ---
 name: brain-agent-memory
-description: Add or debug persistent memory across sessions for a Python or TypeScript AI agent or chatbot using brain-new. Use for app code, cited recall and user isolation. Leave personal coding-agent memory alone.
+description: Add or debug memory across chats in a Python or TypeScript app with brain-new. Verify original messages and keep users separate. Leave personal coding-agent memory alone.
 ---
 
-# Add memory to an app with Brain
+# Add memory across chats with Brain
+
+A returning user should be able to start a new chat and pick up an earlier
+decision. Verify it by opening the original message after a restart. The
+same question from another user must reveal nothing about that decision.
 
 Start where the backend knows the signed-in user and calls the model. Keep the
 existing client and response format. For personal chat history, use the
@@ -13,6 +17,12 @@ grants no access to chats, data or providers.
 ## Choose one integration
 
 Use the project's package manager and check the installed version first.
+Before wrapping or upgrading, check permission to send both the user's saved
+messages and the assistant's replies to the model provider, even with local
+storage. For matching user messages alone, set `speaker="human"` in Python
+or `speaker: "human"` in TypeScript. Leave `profile` and `include_declarations`
+(`includeDeclarations` in TypeScript) off. They can add preferences or other
+messages in a correction. If permission is missing, send no saved text.
 
 | Runtime | Package | Wrap the existing client for a direct reply |
 | --- | --- | --- |
@@ -26,8 +36,9 @@ reply by default. Skip any second save.
 
 A follow-up can recall again when it includes the full text-only user question,
 one app function call and its matching result in order. Even with saving off,
-this can send fresh context to the model. Other [tool histories](https://brain.new/docs/sdk.html#no-memory)
-skip the extra read. The follow-up saves neither the question again nor the final answer.
+this can send fresh context to the model. OpenAI Responses can also read again
+after several steps or parallel calls. [Claude can reuse a verified page](https://brain.new/docs/sdk.html#claude-chats).
+The follow-up saves neither the question again nor the final answer.
 
 For agents with tools (including the OpenAI Agents SDK and Vercel AI SDK)
 or a custom loop, [use the two calls directly](https://brain.new/docs/sdk.html#any-other-model-call)
