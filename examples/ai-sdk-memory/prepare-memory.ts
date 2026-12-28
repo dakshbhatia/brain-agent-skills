@@ -17,7 +17,7 @@ export async function prepareMemory(
   if (!user.trim() || !question.trim()) throw new Error("Missing user or question");
   if (await authorize(user, "read") !== true) throw new Error("Memory read denied");
   // The formatted recall keeps the link between a correction and the line it changes.
-  // Flattening citations to raw strings would turn two orders into competing facts.
+  // Without that link, Harbour Lane and Mill Road look like two possible destinations.
   const { citations, text: savedQuotes, status } = await brain.recall(question, { user, includeDeclarations: true });
   if (status === "partial") throw new Error("Incomplete memory. Ask the customer to confirm.");
   const evidence: ModelMessage = { role: "user", content: JSON.stringify({ savedQuotes }) };
