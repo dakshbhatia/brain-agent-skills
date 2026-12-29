@@ -1,4 +1,15 @@
-# Memory for AI agents in Python and TypeScript
+# Brain skills for Python and TypeScript agents
+
+Brain gives AI agents memory across chats.
+Watch a new chat find the right address and cite the message that changed it.
+
+```sh
+uv run https://brain.new/docs/langchain-memory.py
+```
+
+This standalone [Python demo](https://brain.new/docs/langchain-memory.py) runs locally with a scripted model and no API key. It does not install any skills. [Choose a coding agent skill](#choose-a-coding-agent-skill). Use `uv` with Python 3.12+ on macOS, Linux or WSL 2.
+
+The demo edits the order. What if the customer sends a separate message?
 
 > Deliver the walnut desk to Harbour Lane. Ring twice.
 >
@@ -6,11 +17,7 @@
 
 The driver needs two words from each message. **Mill Road. Ring twice.**
 
-When your app links the change to the original order, Brain can bring both messages
-back in the next chat. The second is marked as a correction. The first still tells
-your agent what to do at the door.
-
-Each citation opens the customer’s original message.
+Link the change to the order with `replaces`. The examples below show how to mark the second message as a correction and open both originals.
 
 [Try Vercel AI SDK 7](examples/ai-sdk-memory/) · [OpenAI Agents SDK](examples/openai-agents-memory/) · [LangChain](examples/langchain-memory/)
 
