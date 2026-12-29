@@ -180,6 +180,14 @@ Python saves the desk order. Node opens it, links the new address and checks tha
 
 The script installs `brain-new` from PyPI and npm in a temporary directory. You need no model or API key.
 
+## Search past chats in Claude Code or Gemini CLI
+
+[Set up Brain Local](https://pypi.org/project/brain-local-memory/) first. You choose the profile and model provider that can use your saved messages.
+
+Send the two delivery messages in one chat. In a new chat in the same app, ask for both messages and open the citations.
+
+The [MCP server manifest](.github/mcp/server.json) shows how to start the server for either app.
+
 ## More examples
 
 [Home Assistant](examples/homeassistant-memory/) can remember a household detail you confirm.
