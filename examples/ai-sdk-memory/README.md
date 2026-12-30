@@ -26,7 +26,7 @@ npm ci --ignore-scripts
 npm test
 ```
 
-The ten tests run on `ai@7.1.21` and `brain-new@0.5.2`. A scripted model makes the requests easy to inspect. Each test uses a temporary SQLite store.
+The ten tests run on `ai@7.1.21` and `brain-new@0.5.5`. A scripted model makes the requests easy to inspect. Each test uses a temporary SQLite store.
 
 One test saves both messages in a separate process. After that process exits, the agent reads them once. Each model request contains one copy of each message. Both citations open, and the app saves the final answer once.
 
