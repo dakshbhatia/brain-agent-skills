@@ -29,7 +29,7 @@ from homeassistant.util import dt as dt_util
 
 DOMAIN = "brain_memory"
 FOLDER = "brain_memory"
-PACKAGE = "brain-new==0.4.43"
+PACKAGE = "brain-new==0.5.5"
 HOUSEHOLD = "household"
 #: Characters of saved facts in one prompt or one answer, and in one fact.
 ROOM = 4000

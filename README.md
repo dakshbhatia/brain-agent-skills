@@ -154,7 +154,7 @@ When you use the Brain model wrapper, a follow-up that includes the original tex
 On macOS or Linux with Node.js 22+ and Python 3.9+ with SQLite FTS5, run the [local check](https://brain.new/docs/sdk.html?tab=node&mode=local#install) in a fresh directory.
 
 ```sh
-npx brain-new@0.5.2 doctor --json
+npx brain-new@0.5.5 doctor --json
 ```
 
 Inspect `ok`, `results.exactSource` and `results.isolated`. The check uses a temporary store and fictional messages. It tests the SDK. Check your own app separately.

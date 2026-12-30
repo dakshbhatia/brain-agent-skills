@@ -10,8 +10,8 @@
   export BRAIN_TELEMETRY_DISABLED=1
   python3 -m venv .venv
   . .venv/bin/activate
-  python -m pip install -q --disable-pip-version-check brain-new==0.5.2
-  npm install --prefix . --ignore-scripts --no-audit --no-fund brain-new@0.5.2 >/dev/null
+  python -m pip install -q --disable-pip-version-check brain-new==0.5.5
+  npm install --prefix . --ignore-scripts --no-audit --no-fund brain-new@0.5.5 >/dev/null
 
   python - <<'PY'
 from brain import Brain
